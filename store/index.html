@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Decathlon Andheri West — a store walkthrough</title>
+  <style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c4e2f2;font-family:"Segoe UI",Arial,sans-serif;color:#0b2f4a}#store{display:block;width:100%;height:100%}
+.chrome{pointer-events:none;position:fixed;inset:0;color:#0b2f4a;text-shadow:0 1px 8px #ffffffbd}
+.brand{position:absolute;top:25px;left:30px;font-size:15px;font-weight:800;letter-spacing:.18em;color:#3643ba}.brand b{color:#0b2f4a}.brand span{font-size:10px;font-weight:600;color:#3d5580}
+.actions{position:absolute;top:18px;right:22px;display:flex;gap:9px;align-items:center;pointer-events:auto;font-size:12px;font-weight:700;letter-spacing:.08em}
+.actions button,#closeHelp{border:1px solid #fff9;background:#f9ffffdc;color:#26307f;border-radius:50%;width:38px;height:38px;font-size:19px;cursor:pointer;box-shadow:0 3px 15px #1b235a20}
+.actions button:hover{background:#fff}.actions .pill{width:auto;border-radius:20px;padding:0 14px;font-size:12px;font-weight:700;letter-spacing:.06em}
+#country{display:inline-flex;background:#ffffffd9;border-radius:999px;padding:3px;margin-right:4px}
+.actions #country button{width:auto;height:auto;border:0;box-shadow:none;background:none;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#26307f;cursor:pointer}
+.actions #country button[aria-pressed="true"]{background:#3643ba;color:#fff}
+#count{background:#ffffffd9;border-radius:20px;padding:11px 15px;font-variant-numeric:tabular-nums}
+#card{position:absolute;left:30px;bottom:54px;width:min(480px,calc(100vw - 60px));pointer-events:auto;background:#f8faffeb;border-radius:16px;padding:20px 24px 22px;box-shadow:0 18px 50px #1b235a33;border-left:6px solid #3643ba;text-shadow:none;transition:opacity .45s ease,transform .45s ease}
+#card.out{opacity:0;transform:translateY(14px)}
+#kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:#3643ba;text-transform:uppercase}
+#title{font-size:clamp(20px,2.3vw,28px);line-height:1.15;margin:.35em 0 .45em;color:#0b2f4a}
+#body{margin:0;font-size:15px;line-height:1.55;color:#24465e}
+#crowd{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:#3d5580}
+.switch{display:inline-flex;background:#e4e7f7;border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:8px 13px;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;color:#26307f}
+.switch button[aria-pressed="true"]{background:#3643ba;color:#fff}
+#source{position:absolute;left:30px;bottom:21px;font-size:10px;font-weight:bold;letter-spacing:.06em;max-width:75%;color:#1f3d66}
+#progress{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffffff77}#progress i{display:block;background:linear-gradient(90deg,#3643ba,#7afffa);height:100%;width:0;transition:width .5s}
+#loading,#fallback{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#e2ecfb;z-index:10;font-size:20px;color:#26307f}#fallback p{max-width:500px}[hidden]{display:none!important}
+#help{position:fixed;inset:0;z-index:20;background:#0b1440a0;display:grid;place-items:center;padding:20px}#help>div{background:#f8faff;border-radius:18px;box-shadow:0 20px 80px #1b235a55;padding:35px;max-width:650px;line-height:1.65}#closeHelp{float:right}
+kbd,code{background:#e4e7f7;padding:4px 7px;border-radius:5px}
+@media(max-width:650px){.brand span{display:none}.brand{left:12px;top:20px;font-size:12px}.actions{right:10px;top:10px;gap:4px}.actions button{width:32px;height:32px}.actions .pill{display:none}#count{padding:9px;font-size:10px}#card{left:12px;right:12px;width:auto;bottom:40px;padding:14px 16px}#body{font-size:13px}#source{left:12px;bottom:12px;font-size:9px}}
+  </style>
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+  <!-- ?embed: the store runs as the world under the Expo deck, driven by the deck's scroll position -->
+  <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+  <style>html.embed:not(.walk) .chrome,html.embed:not(.walk) #help,html.embed #loading,html.embed #fallback{display:none!important}</style>
+</head>
+<body>
+  <canvas id="store" aria-label="A 3D model of Decathlon Andheri West, toured shot by shot"></canvas>
+  <div id="loading" role="status">Building the store…</div>
+  <div id="fallback" hidden><p>This walkthrough needs WebGL. Try a recent version of Chrome, Edge or Firefox.</p></div>
+  <div class="chrome">
+    <div class="brand">DECATHLON <b id="storeName">ANDHERI WEST</b><span> / A STORE WALKTHROUGH</span></div>
+    <div class="actions">
+      <div id="country" role="group" aria-label="Choose a store">
+        <button id="inBtn" aria-pressed="true" title="Decathlon Andheri West, Mumbai">India</button>
+        <button id="sgBtn" aria-pressed="false" title="Decathlon Orchard, Singapore">Singapore</button>
+      </div>
+      <button id="replay" class="pill" aria-label="Replay the arrival flyover">Replay flyover</button>
+      <button id="prev" aria-label="Previous shot">←</button>
+      <span id="count">01 / 11</span>
+      <button id="next" aria-label="Next shot">→</button>
+      <button id="helpButton" aria-label="Show controls">?</button>
+    </div>
+    <article id="card" aria-live="polite">
+      <div id="kicker"></div>
+      <h1 id="title"></h1>
+      <p id="body"></p>
+      <div id="crowd" hidden>
+        <div class="switch" role="group" aria-label="Choose a visit">
+          <button id="quiet" aria-pressed="true">21 Oct · quiet</button>
+          <button id="busy" aria-pressed="false">29 Nov · busy</button>
+        </div>
+        <span id="crowdNote">One customer at checkout</span>
+      </div>
+    </article>
+    <div id="source"></div>
+    <div id="progress"><i></i></div>
+  </div>
+  <div id="help" hidden><div><button id="closeHelp" aria-label="Close controls">×</button><h2>Explore Decathlon Andheri West and Orchard</h2><p>Use the arrow keys, space bar, the buttons, or swipe to move from shot to shot. The camera flies between each stop.</p><p><kbd>C</kbd> switch between India (Andheri West) and Singapore (Orchard) &nbsp; <kbd>R</kbd> replay the flyover &nbsp; <kbd>V</kbd> switch between the 21 Oct and 29 Nov visits (India) &nbsp; <kbd>F</kbd> fullscreen &nbsp; <kbd>Home</kbd> / <kbd>End</kbd> first / last</p><p>Links such as <code>#s04</code> (India) or <code>#sg04</code> (Singapore) open a specific shot. Andheri's finishes, fixtures and signs follow our photos and Google Maps visitor photos; the floor plan and dimensions are estimated. We did not visit Orchard: its services come from 2020 launch coverage and are shown on Andheri's shell, so its facade and floor plan are illustrative.</p><p>People are rigged character models from the three.js examples (a Ready Player Me avatar, Mixamo's Michelle and X Bot as the mannequins), recoloured per person. They load from the internet; offline, simple figures stand in.</p></div></div>
+  <script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Sky} from 'three/addons/objects/Sky.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+// Decathlon Andheri West (De Mall, Veera Desai Road), toured shot by shot like RAG City.
+// Finishes and fixtures follow our visit photos and Google Maps visitor photos;
+// the floor plan is estimated. See store-layout-notes.md.
+const $ = s => document.querySelector(s);
+const EMBED = document.documentElement.classList.contains('embed');
+let WALK = false; // embedded, but the visitor has stepped off the runway into the full walkthrough (Shift + ~)
+const prCap = () => EMBED ? 1 : Math.min(devicePixelRatio, 1.25); // embedded: lighter, the deck draws on top
+const canvas = $('#store');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+} catch (error) {
+  $('#loading').hidden = true; $('#fallback').hidden = false; throw error;
+}
+renderer.setPixelRatio(prCap());
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.62;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xe9c9a6, 140, 420);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 900);
+// Reflections and soft fill from a studio environment, so glossy tiles, glass and ducts read as real.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xbcd4ff, 0x6b5a48, 0.35));
+// Golden-hour sky: both visits were at about 6 pm, just before sunset in Mumbai.
+const sky = new Sky(); sky.scale.setScalar(450); scene.add(sky);
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 11), THREE.MathUtils.degToRad(-68));
+sky.material.uniforms.turbidity.value = 7; sky.material.uniforms.rayleigh.value = 2.4;
+sky.material.uniforms.mieCoefficient.value = 0.006; sky.material.uniforms.mieDirectionalG.value = 0.86;
+sky.material.uniforms.sunPosition.value.copy(sunDir);
+const sun = new THREE.DirectionalLight(0xffc68f, 2.6);
+sun.position.copy(sunDir).multiplyScalar(130);
+sun.castShadow = true;
+sun.shadow.mapSize.set(EMBED ? 1024 : 2048, EMBED ? 1024 : 2048);
+Object.assign(sun.shadow.camera, {left: -80, right: 80, top: 80, bottom: -80, near: 1, far: 320});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+scene.add(sun);
+// Post-processing: ambient occlusion for contact shadows, bloom for LEDs and lightboxes.
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, {type: THREE.HalfFloatType, samples: 4}));
+composer.setPixelRatio(prCap()); composer.setSize(innerWidth, innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+gtao.updateGtaoMaterial({radius: 0.55, distanceExponent: 1.2, thickness: 1.2, scale: 1.1, samples: 16});
+gtao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16});
+composer.addPass(gtao); if (EMBED) gtao.enabled = false;
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.5, 2.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- people: rigged, animated human models (three.js example assets, loaded from a CDN) ----------
+const MODELS = './models/'; // three.js r170 example models, saved locally so the deck runs offline
+$('#loading').textContent = 'Bringing in the shoppers…';
+const HUM = await (async () => {
+  const loader = new GLTFLoader();
+  const all = Promise.all(['readyplayer.me.glb', 'Michelle.glb', 'Xbot.glb'].map(f => loader.loadAsync(MODELS + f)));
+  const res = await Promise.race([all, new Promise(r => setTimeout(() => r(null), 30000))]).catch(e => { console.warn('People models unavailable; using simple figures.', e); return null; });
+  if (!res) return null;
+  const [man, woman, bot] = res;
+  const find = name => bot.animations.find(a => a.name === name);
+  const template = (gltf, kind) => {
+    const root = gltf.scene; root.updateMatrixWorld(true);
+    let head = null; const names = new Set();
+    root.traverse(o => { names.add(o.name); if (o.isBone && /Head$/.test(o.name)) head = o; if (o.isMesh) { o.frustumCulled = false; o.receiveShadow = true; } });
+    // The Xbot clips rotate bones whose rest pose is the identity, so each key is re-expressed
+    // against this rig's own rest pose: q = inverse(parentRest) · q_source · boneRest (world space).
+    // Rest poses differ (T-pose vs A-pose), so each bone's rest is first turned to point the way
+    // the source bone points; otherwise arms stick out while walking.
+    const wq = o => o.getWorldQuaternion(new THREE.Quaternion()), wp = o => o.getWorldPosition(new THREE.Vector3());
+    const norm = n => n.replace('mixamorig', '');
+    const src = bot.scene; src.updateMatrixWorld(true);
+    const srcBones = new Map(); src.traverse(o => { if (o.isBone) srcBones.set(norm(o.name), o); });
+    const restCache = new Map();
+    const rest = node => { // this bone's world rest rotation, aligned to the source skeleton's pose
+      if (restCache.has(node)) return restCache.get(node);
+      let r = wq(node);
+      const s = node.isBone && /(Shoulder|Arm|ForeArm)$/.test(node.name) && srcBones.get(norm(node.name));
+      const child = s && node.children.find(c => c.isBone && s.children.some(sc => norm(sc.name) === norm(c.name)));
+      if (child) {
+        const sc = s.children.find(x => norm(x.name) === norm(child.name));
+        const dt = wp(child).sub(wp(node)).normalize(), ds = wp(sc).sub(wp(s)).normalize();
+        if (dt.lengthSq() > 0 && ds.lengthSq() > 0) r = new THREE.Quaternion().setFromUnitVectors(dt, ds).multiply(r);
+      }
+      restCache.set(node, r); return r;
+    };
+    const retarget = clip => { // root motion removed: we move the figure ourselves
+      const c = clip.clone(), q = new THREE.Quaternion();
+      c.tracks = c.tracks.filter(t => {
+        if (!t.name.endsWith('.quaternion')) return false;
+        const bone = t.name.split('.')[0], nb = names.has(bone) ? bone : bone.replace('mixamorig', '');
+        const node = root.getObjectByName(nb); if (!node) return false;
+        t.name = nb + '.quaternion';
+        const rb = rest(node), rpInv = rest(node.parent).clone().invert(), v = t.values;
+        for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i).premultiply(rpInv).multiply(rb); q.toArray(v, i); }
+        return true;
+      });
+      return c;
+    };
+    return {root, kind, unit: 0.875 / head.getWorldPosition(new THREE.Vector3()).y, walk: retarget(find('walk')), idle: retarget(find('idle'))};
+  };
+  return {man: template(man, 'man'), woman: template(woman, 'woman'), bot: template(bot, 'bot')};
+})();
+$('#loading').textContent = 'Building the store…';
+
+// Levels (metres). The ground floor sits on a raised plinth, as in the photos.
+const GF = 0.9, FFY = 5.8, CEIL = 10.2;
+// The first floor (with the ground-floor ceiling) and the roof/tower lift away for the overhead shots.
+const upper = new THREE.Group(); scene.add(upper);
+const lid = new THREE.Group(); scene.add(lid);
+// India (Andheri West) and Singapore (Orchard) share the two-floor shell. Parts that belong to one
+// store are built between begin() and end(), tagged with its country, and shown or hidden by setCountry().
+let COUNTRY = 'in', TAG = null;
+const tagged = [];
+function begin(c) { TAG = c; return [scene, upper, lid].map(p => p.children.length); }
+function end(m) { [scene, upper, lid].forEach((p, i) => p.children.slice(m[i]).forEach(o => { o.userData.country = TAG; tagged.push(o); })); TAG = null; }
+
+// ---------- materials & helpers ----------
+const BRAND = 0x3643ba, BRAND_DEEP = 0x2433a8;
+const C = {
+  white: 0xeeeeea, grey: 0x8d939a, charcoal: 0x2b2e33, steel: 0x9aa1a8, black: 0x1c1d20, stone: 0xd2cdc3,
+  road: 0x4c5458, walk: 0xcfccc4, oak: 0xc89b62, skin: 0xb98360, tower: 0xe6ddcb, red: 0xc8262e
+};
+const cache = new Map();
+const mat = (color, roughness = 0.7, metalness = 0) => {
+  const key = `${color}|${roughness}|${metalness}`;
+  if (!cache.has(key)) cache.set(key, new THREE.MeshStandardMaterial({color, roughness, metalness}));
+  return cache.get(key);
+};
+const glow = (color, intensity = 1.6) => new THREE.MeshStandardMaterial({color, emissive: color, emissiveIntensity: intensity, roughness: 0.4});
+const glass = new THREE.MeshPhysicalMaterial({color: 0xcfe8ef, roughness: 0.04, metalness: 0.0, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03});
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  return t;
+}
+// Procedural surface detail: soft noise, blotches and grout, so nothing reads as flat colour.
+function speckle(g, W, H, n, alpha, light = true) {
+  for (let i = 0; i < n; i++) {
+    const r = Math.random() * W * 0.08 + 1, x = Math.random() * W, y = Math.random() * H, v = light ? 255 : 0;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, `rgba(${v},${v},${v},${alpha * Math.random()})`); grd.addColorStop(1, `rgba(${v},${v},${v},0)`);
+    g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const img = g.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const k = (Math.random() - 0.5) * 14; d[i] += k; d[i + 1] += k; d[i + 2] += k; }
+  g.putImageData(img, 0, 0);
+}
+const dataTex = (t) => { t.colorSpace = THREE.NoColorSpace; return t; };
+const TILE = 0.8; // large-format glossy white tiles, 4 × 4 per texture
+const tileMap = canvasTex(1024, 1024, (g, W, H) => {
+  const s = W / 4;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const l = 236 + Math.floor(Math.random() * 10); g.fillStyle = `rgb(${l},${l},${l - 3})`; g.fillRect(i * s, j * s, s, s); }
+  speckle(g, W, H, 140, 0.05, false);
+  g.strokeStyle = '#bdbcb5'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, H); g.moveTo(0, i * s); g.lineTo(W, i * s); g.stroke(); }
+});
+const tileRough = dataTex(canvasTex(512, 512, (g, W, H) => {
+  g.fillStyle = 'rgb(40,40,40)'; g.fillRect(0, 0, W, H); speckle(g, W, H, 90, 0.35); // scuffs and footfall haze
+  g.strokeStyle = 'rgb(220,220,220)'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * W / 4, 0); g.lineTo(i * W / 4, H); g.moveTo(0, i * H / 4); g.lineTo(W, i * H / 4); g.stroke(); }
+}));
+const tileMat = (w, d) => {
+  const map = tileMap.clone(), rough = tileRough.clone();
+  for (const t of [map, rough]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / (4 * TILE), d / (4 * TILE)); t.needsUpdate = true; }
+  return new THREE.MeshStandardMaterial({map, roughnessMap: rough, roughness: 1, metalness: 0, envMapIntensity: 0.45, color: 0xd8d8d4});
+};
+const surface = (base, repeat, {rough = 0.9, dark = false, n = 220, a = 0.12, size = 512} = {}) => new THREE.MeshStandardMaterial({roughness: rough,
+  map: canvasTex(size, size, (g, W, H) => { g.fillStyle = base; g.fillRect(0, 0, W, H); speckle(g, W, H, n, a, !dark); speckle(g, W, H, n / 2, a * 0.8, dark); }, repeat)});
+const slatMat = (w, h) => new THREE.MeshStandardMaterial({roughness: 0.8,
+  map: canvasTex(64, 64, (g, W, H) => { g.fillStyle = '#1b1c1f'; g.fillRect(0, 0, W, H); g.fillStyle = '#3a3c41'; for (let y = 0; y < H; y += 16) g.fillRect(0, y, W, 2); }, [w / 0.6, h / 0.6])});
+const pegMat = new THREE.MeshStandardMaterial({roughness: 0.6,
+  map: canvasTex(64, 64, (g, W, H) => { g.fillStyle = '#f4f4f1'; g.fillRect(0, 0, W, H); g.fillStyle = '#a9aaa6'; for (let x = 8; x < W; x += 16) for (let y = 8; y < H; y += 16) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } }, [2, 4])});
+function place(mesh, x, y, z, parent, cast = true) {
+  mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+}
+const M = m => typeof m === 'number' ? mat(m) : m;
+const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene, cast = true) => place(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(m)), x, y, z, parent, cast);
+const cyl = (r, h, m, x = 0, y = 0, z = 0, parent = scene, seg = 16, cast = true) => place(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), M(m)), x, y, z, parent, cast);
+const ball = (r, m, x = 0, y = 0, z = 0, parent = scene) => place(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), M(m)), x, y, z, parent);
+const FONT = '"Segoe UI", Arial, sans-serif';
+function sign(text, w, h, {bg = '#3643ba', fg = '#ffffff', size = 0.5, weight = 700, font = FONT, align = 'center'} = {}) {
+  const W = 1024, H = Math.max(48, Math.round(1024 * h / w));
+  const map = canvasTex(W, H, (g) => {
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+    g.fillStyle = fg; g.font = `${weight} ${Math.round(H * size)}px ${font}`;
+    g.textAlign = align; g.textBaseline = 'middle';
+    g.fillText(text, align === 'center' ? W / 2 : W * 0.05, H / 2 + H * 0.03, W * 0.92);
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map, transparent: !bg, side: THREE.DoubleSide}));
+}
+function putSign(text, w, h, opts, x, y, z, rotY = 0, parent = scene) {
+  const s = sign(text, w, h, opts); s.position.set(x, y, z); s.rotation.y = rotY; parent.add(s); return s;
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// Products are thousands of small boxes, drawn as one instanced mesh per floor.
+const products = new Map();
+function prod(parent, x, y, z, w, h, d, color) {
+  const k = parent.uuid + '|' + TAG;
+  if (!products.has(k)) products.set(k, {parent, tag: TAG, list: []});
+  products.get(k).list.push([x, y, z, w, h, d, color]);
+}
+function buildProducts() {
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  for (const {parent, tag, list} of products.values()) {
+    const mesh = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 2, 0.14), new THREE.MeshStandardMaterial({roughness: 0.78, envMapIntensity: 0.5}), list.length);
+    list.forEach(([x, y, z, w, h, d, c], i) => {
+      m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, d));
+      mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(c));
+    });
+    mesh.receiveShadow = true; parent.add(mesh);
+    if (tag) { mesh.userData.country = tag; tagged.push(mesh); }
+  }
+}
+const SHOE = [0x1c1d20, 0xf2f2f2, 0x3643ba, 0x8a8f96, 0xd94f4f, 0x2f6f4f, 0xe8b04a, 0x5a5f8f, 0xffffff, 0x222a55];
+const WEAR = [0x1c1d20, 0x2b3a67, 0x6b7280, 0x9aa4b1, 0x3643ba, 0x7a4a3a, 0xc8c2b4, 0x2f5f6f, 0xb04a5a, 0xe9e6df];
+
+// ---------- Veera Desai Road ----------
+box(700, 0.2, 700, surface('#86856f', [120, 120], {n: 300, a: 0.2}), 0, -0.1, 0, scene, false);
+box(700, 0.06, 14, surface('#45494c', [100, 2], {rough: 0.85, n: 260, a: 0.07}), 0, 0.02, 29, scene, false);
+const paver = canvasTex(256, 256, (g, W, H) => { g.fillStyle = '#bdb6aa'; g.fillRect(0, 0, W, H); speckle(g, W, H, 80, 0.15, false); g.strokeStyle = '#8f897e'; g.lineWidth = 3;
+  for (let y = 0; y <= H; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (y / 64) % 2 ? 32 : 0; x <= W; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke(); } } }, [350, 2]);
+box(700, 0.24, 4, new THREE.MeshStandardMaterial({map: paver, roughness: 0.92}), 0, 0.12, 20, scene, false);
+box(700, 0.24, 6, new THREE.MeshStandardMaterial({map: paver.clone(), roughness: 0.92}), 0, 0.12, 39, scene, false);
+box(700, 0.26, 0.25, mat(0xd8d4c8, 0.8), 0, 0.13, 22, scene, false); // kerbs
+box(700, 0.26, 0.25, mat(0xd8d4c8, 0.8), 0, 0.13, 36, scene, false);
+for (let x = -300; x <= 300; x += 9) box(4.5, 0.02, 0.18, mat(0xe8e6de, 0.7), x, 0.06, 29, scene, false);
+const trunk = surface('#5d4a39', [1, 3], {n: 120, a: 0.3, dark: true, size: 128});
+const leafMats = [0x3f6f35, 0x4b7d3c, 0x355f2e, 0x5a8a42].map(c => new THREE.MeshStandardMaterial({color: c, roughness: 0.85}));
+const leafGeo = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; // lumpy foliage clumps
+  for (let i = 0; i < p.count; i++) { const k = 0.82 + Math.random() * 0.3; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.85, p.getZ(i) * k); }
+  g.computeVertexNormals(); return g; })();
+for (const x of [-46, -32, -19, 24, 37, 50, -60, 64]) { // rain trees along the kerb
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 5.4, 10), trunk); place(t, x, 2.7, 20.6, scene);
+  for (const [dx, dy, a] of [[0.9, 4.6, -0.5], [-0.8, 4.4, 0.6], [0.1, 4.9, 0.1]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 2.4, 8), trunk); b.rotation.z = a; place(b, x + dx * 0.6, dy, 20.6, scene); }
+  for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, r = rand(0.4, 2.6), s = rand(0.9, 1.6);
+    const m = new THREE.Mesh(leafGeo, pick(leafMats)); m.scale.setScalar(s); m.rotation.set(rand(0, 3), rand(0, 3), 0);
+    place(m, x + Math.cos(a) * r, rand(5.2, 7.4) - r * 0.25, 20.6 + Math.sin(a) * r * 0.8, scene);
+  }
+}
+const lampGlow = glow(0xffd9a0, 6), lampLights = [];
+for (const x of [-26, 30, -70, 72]) { // street lamps, just switching on in Mumbai
+  cyl(0.09, 7, mat(C.charcoal, 0.5, 0.6), x, 3.5, 21.2);
+  box(1.6, 0.12, 0.25, mat(C.charcoal, 0.5, 0.6), x, 7, 20.6);
+  box(0.6, 0.08, 0.3, lampGlow, x, 6.92, 20.0);
+  const l = new THREE.PointLight(0xffc98a, 30, 16, 1.6); l.position.set(x, 6.6, 20.2); scene.add(l); lampLights.push(l);
+}
+function tower(x, z, w, d, h, color, facing) { // a Mumbai residential block with balcony bands
+  box(w, h, d, surface('#' + new THREE.Color(color).getHexString(), [Math.ceil(w / 8), Math.ceil(h / 8)], {n: 90, a: 0.12, dark: true, size: 256}), x, h / 2, z);
+  const fz = z + facing * (d / 2 + 0.05);
+  for (let y = 3.2; y < h - 1; y += 3.2) {
+    box(w * 0.92, 1.5, 0.06, mat(0x3d4a55, 0.12, 0.7), x, y - 1.1, fz, scene, false);
+    box(w + 0.3, 0.18, 1.1, mat(0xf0ece2), x, y, fz + facing * 0.5, scene, false);
+  }
+}
+let mk = begin('in');
+[[-41, -2, 26, 22, 34, 0xe2d6c1], [-66, -4, 18, 20, 22, 0xd9cdb8], [43, -2, 30, 22, 40, 0xe8e0d0], [70, -4, 18, 18, 26, 0xd3c9b8]]
+  .forEach(([x, z, w, d, h, c]) => tower(x, z, w, d, h, c, 1));
+[[-70, 64, 26, 12, 18, 0xe6dccb], [-38, 64, 24, 12, 26, 0xdcd2c0], [-8, 64, 26, 12, 14, 0xe9e2d4], [24, 64, 28, 12, 30, 0xd6ccbb], [58, 64, 26, 12, 20, 0xe3d9c6]]
+  .forEach(([x, z, w, d, h, c]) => tower(x, z, w, d, h, c, -1));
+end(mk);
+// Orchard Road: glass-fronted malls and office towers instead of Mumbai residential blocks.
+const curtain = (tint, w, h) => new THREE.MeshStandardMaterial({roughness: 0.12, metalness: 0.55, envMapIntensity: 1,
+  map: canvasTex(256, 256, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, tint); grd.addColorStop(1, '#9fb4c2'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#e8ecef'; for (let x = 0; x < W; x += 32) g.fillRect(x, 0, 3, H); for (let y = 0; y < H; y += 64) g.fillRect(0, y, W, 6);
+  }, [Math.ceil(w / 6), Math.ceil(h / 12)])});
+function glassTower(x, z, w, d, h, tint, facing, podium) {
+  box(w, h, d, curtain(tint, w, h), x, h / 2, z);
+  if (podium) { box(w + 1, 8, d + 1, surface('#d8cfc0', [4, 1], {n: 120, a: 0.12, dark: true, size: 256}), x, 4, z); box(w + 1.4, 0.4, 3, mat(0xeeeeea), x, 8.2, z + facing * (d / 2 + 1)); }
+}
+mk = begin('sg');
+[[-41, -2, 26, 22, 46, '#5f7f96', 1], [-66, -4, 18, 20, 30, '#7a8f9c', 0], [43, -2, 30, 22, 54, '#4f6f8a', 1], [70, -4, 18, 18, 34, '#6d8796', 0]]
+  .forEach(([x, z, w, d, h, t, p]) => glassTower(x, z, w, d, h, t, 1, p));
+[[-70, 64, 26, 12, 24, '#6e8796', 1], [-38, 64, 24, 12, 40, '#56768e', 0], [-8, 64, 26, 12, 20, '#7b919e', 1], [24, 64, 28, 12, 48, '#4d6b84', 0], [58, 64, 26, 12, 28, '#6a8394', 1]]
+  .forEach(([x, z, w, d, h, t, p]) => glassTower(x, z, w, d, h, t, -1, p));
+end(mk);
+
+// ---------- De Mall podium: plinth, steps, ramp ----------
+const stoneM = surface('#cfc9bd', [8, 1], {n: 200, a: 0.18, dark: true});
+box(44, GF, 28, stoneM, 0, GF / 2, 0, scene, false);
+box(44, GF, 2, stoneM, 0, GF / 2, 15);
+for (let k = 0; k < 3; k++) { const h = GF * (3 - k) / 3; box(16, h, 0.6, mat(0xbfb9ae), 8, h / 2, 16.3 + 0.6 * k); }
+const rampLen = 19.5, rampAngle = Math.atan(GF / rampLen);
+const ramp = box(rampLen, 0.16, 1.8, mat(0xb9b4aa), -10.6, GF / 2, 16.95); ramp.rotation.z = rampAngle;
+const rail = box(rampLen, 0.06, 0.06, C.steel, -10.6, GF / 2 + 1.0, 17.85); rail.rotation.z = rampAngle;
+for (let i = 0; i <= 6; i++) { const x = -20 + i * 3.2; cyl(0.035, 1.0, C.steel, x, (x + 20.35) / rampLen * GF + 0.5, 17.85); }
+box(22, 0.06, 0.06, C.steel, -11, GF + 1.0, 16.05); // platform rail (left of the steps)
+for (let x = -21.5; x <= 0; x += 3) cyl(0.035, 1.0, C.steel, x, GF + 0.5, 16);
+mk = begin('in');
+putSign('Free Parking', 2.0, 0.9, {bg: '#3643ba', size: 0.36}, -21, GF + 1.6, 16.05);
+box(0.1, 1.5, 0.1, C.steel, -21, GF + 0.6, 16.0);
+end(mk);
+
+// ---------- ground-floor facade ----------
+const lightbox = (title, sub, x, w) => {
+  const map = canvasTex(1024, 680, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#2a37a8'); grd.addColorStop(1, '#0d84c7');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 18; g.lineCap = 'round'; // a runner pictogram
+    g.beginPath(); g.arc(W * 0.78, H * 0.25, 34, 0, 7); g.fillStyle = '#fff'; g.fill();
+    g.beginPath(); g.moveTo(W * 0.77, H * 0.33); g.lineTo(W * 0.73, H * 0.55); g.lineTo(W * 0.66, H * 0.72);
+    g.moveTo(W * 0.73, H * 0.55); g.lineTo(W * 0.82, H * 0.66); g.lineTo(W * 0.80, H * 0.82);
+    g.moveTo(W * 0.68, H * 0.40); g.lineTo(W * 0.76, H * 0.38); g.lineTo(W * 0.85, H * 0.46); g.stroke();
+    g.fillStyle = '#fff'; g.font = `800 92px ${FONT}`; g.textBaseline = 'top';
+    title.split('\n').forEach((line, i) => g.fillText(line, 56, 90 + i * 104));
+    g.font = `600 46px ${FONT}`; g.fillStyle = '#d9f3ff'; g.fillText(sub, 56, H - 120);
+  });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.664), new THREE.MeshBasicMaterial({map}));
+  p.position.set(x, GF + 2.25, 14.2); scene.add(p);
+};
+box(22, 4.5, 0.35, BRAND, -11, GF + 2.25, 14.0);
+box(6, 4.5, 0.35, BRAND, 19, GF + 2.25, 14.0);
+mk = begin('in');
+lightbox('YOUR\nSPORTS\nSTORE', 'Decathlon Andheri West', -17.8, 5.2);
+lightbox('LOWER\nPRICE', 'Best quality, every sport', -11, 5.2);
+lightbox('READY\nTO PLAY?', 'Try before you buy', -4.2, 5.2);
+lightbox('2 HOUR\nDELIVERY', 'Order on the app', 19, 4.6);
+end(mk);
+mk = begin('sg');
+lightbox('YOUR\nSPORTS\nSTORE', 'Decathlon Orchard', -17.8, 5.2);
+lightbox('SCAN\n& PAY', 'Pay in the Decathlon app', -11, 5.2);
+lightbox('TRY TENTS\nIN VR', 'Test before you buy', -4.2, 5.2);
+lightbox('CLICK &\nCOLLECT', 'Order online, pick up here', 19, 4.6);
+// Orchard Road's covered walkway: a glass canopy along the frontage.
+box(44, 0.08, 3.4, glass, 0, GF + 4.75, 15.9, scene, false);
+for (let x = -21; x <= 21; x += 6) { box(0.12, 0.12, 3.4, C.steel, x, GF + 4.7, 15.9, scene, false); box(0.08, 0.08, 4.2, C.charcoal, x, GF + 4.9, 15.6, scene, false); }
+box(44, 0.12, 0.12, C.steel, 0, GF + 4.7, 17.6, scene, false);
+end(mk);
+box(16, 4.5, 0.1, glass, 8, GF + 2.25, 14.0, scene, false); // glass storefront and doors
+for (let x = 0; x <= 16; x += 2) box(0.16, 4.5, 0.22, C.steel, x, GF + 2.25, 14.0);
+box(16, 0.35, 0.3, C.steel, 8, GF + 4.35, 14.0);
+box(4.2, 0.12, 0.3, C.steel, 8, GF + 2.7, 14.0);
+putSign('DECATHLON', 3.4, 0.55, {bg: '#3643ba', size: 0.6, weight: 800}, 8, GF + 3.6, 14.12);
+// Balloon arch at the entrance: on 29 Nov, ordinary balloons rather than festive decor.
+mk = begin('in');
+const balloons = new THREE.Group(); balloons.position.set(8, GF, 14.45); scene.add(balloons);
+end(mk);
+for (let i = 0; i <= 28; i++) {
+  const a = i / 28 * Math.PI, r = 2.6;
+  for (let k = 0; k < 2; k++) ball(0.2, k ? 0x111111 : 0xf4f4f4, Math.cos(a) * r + (k ? 0.12 : -0.12), Math.sin(a) * r * 1.45 + (k ? 0.1 : 0), k * 0.1, balloons);
+}
+balloons.scale.setScalar(0.001);
+
+// ---------- first-floor facade: the glazed blue band and Hindi/English sign ----------
+box(44.6, 0.45, 0.7, C.white, 0, 5.62, 14.1, upper);
+const bandMat = new THREE.MeshStandardMaterial({color: 0x1a2b8a, emissive: 0x1a2fb0, emissiveIntensity: 0.32, roughness: 0.12, metalness: 0.5});
+box(44.6, 4.4, 0.3, bandMat, 0, FFY + 2.2, 14.15, upper);
+for (let x = -22; x <= 22; x += 2.75) box(0.12, 4.4, 0.4, 0xd8dde6, x, FFY + 2.2, 14.2, upper, false);
+mk = begin('in');
+const facadeSign = new THREE.Mesh(new THREE.PlaneGeometry(34, 3.4), new THREE.MeshBasicMaterial({transparent: true, map: canvasTex(2048, 205, (g, W, H) => {
+  g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
+  g.font = `700 150px "Nirmala UI", "Mangal", ${FONT}`; g.textAlign = 'right'; g.fillText('डेकाथलॉन', W * 0.43, H * 0.55);
+  g.beginPath(); g.ellipse(W * 0.5, H * 0.52, 62, 40, -0.35, 0.3, 4.3); g.lineWidth = 22; g.strokeStyle = '#fff'; g.stroke(); // logo swoosh
+  g.font = `800 150px ${FONT}`; g.textAlign = 'left'; g.fillText('DECATHLON', W * 0.55, H * 0.55);
+})}));
+facadeSign.position.set(0, FFY + 2.25, 14.33); upper.add(facadeSign);
+end(mk);
+mk = begin('sg'); // English only in Singapore
+const facadeSignSG = new THREE.Mesh(new THREE.PlaneGeometry(34, 3.4), new THREE.MeshBasicMaterial({transparent: true, map: canvasTex(2048, 205, (g, W, H) => {
+  g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
+  g.beginPath(); g.ellipse(W * 0.3, H * 0.52, 62, 40, -0.35, 0.3, 4.3); g.lineWidth = 22; g.strokeStyle = '#fff'; g.stroke();
+  g.font = `800 160px ${FONT}`; g.textAlign = 'left'; g.fillText('DECATHLON', W * 0.35, H * 0.55);
+})}));
+facadeSignSG.position.set(0, FFY + 2.25, 14.33); upper.add(facadeSignSG);
+end(mk);
+
+// ---------- roof: a residential tower above De Mall (India), the rest of The Centrepoint mall (Singapore) ----------
+box(44.6, 0.5, 28.6, C.white, 0, CEIL + 0.25, 0, lid);
+const TB = CEIL + 0.5, TH = 37;
+mk = begin('in');
+box(44, 1.1, 0.08, glass, 0, CEIL + 1.05, 14.2, lid, false);
+for (let x = -22; x <= 22; x += 2.75) box(0.06, 1.1, 0.08, C.steel, x, CEIL + 1.05, 14.2, lid, false);
+box(34, TH, 16, mat(C.tower, 0.85), 0, TB + TH / 2, -5, lid);
+for (let f = 1; f * 3.3 < TH; f++) {
+  const y = TB + f * 3.3;
+  box(35, 0.22, 1.6, C.white, 0, y - 0.1, 3.8, lid, false);
+  box(35, 0.85, 0.05, glass, 0, y + 0.45, 4.6, lid, false);
+  box(31, 1.6, 0.06, mat(0x56697a, 0.3, 0.3), 0, y - 1.7, 3.05, lid, false);
+}
+end(mk);
+mk = begin('sg'); // mall floors above the store, stone bands and glass ribbons (illustrative)
+const MH = 16;
+box(44.6, MH, 28.6, surface('#d9d0c1', [6, 2], {n: 160, a: 0.12, dark: true}), 0, TB + MH / 2, 0, lid);
+const mallFront = new THREE.Mesh(new THREE.PlaneGeometry(44.6, MH), new THREE.MeshStandardMaterial({roughness: 0.3, metalness: 0.2, map: canvasTex(1024, 368, (g, W, H) => {
+  g.fillStyle = '#ddd4c6'; g.fillRect(0, 0, W, H); speckle(g, W, H, 60, 0.08, false);
+  for (let f = 0; f < 3; f++) {
+    const y = H - (f + 1) * H / 4 + 14, grd = g.createLinearGradient(0, y, 0, y + 46);
+    grd.addColorStop(0, '#8fb0c4'); grd.addColorStop(1, '#40596b'); g.fillStyle = grd; g.fillRect(16, y, W - 32, 46);
+    g.fillStyle = '#c9c1b3'; for (let x = 16; x < W; x += 48) g.fillRect(x, y, 4, 46);
+  }
+  g.fillStyle = '#1f2a44'; g.font = `700 40px ${FONT}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('THE CENTREPOINT', W - 40, H / 8);
+})}));
+mallFront.position.set(0, TB + MH / 2, 14.31); mallFront.receiveShadow = true; lid.add(mallFront);
+end(mk);
+
+// ---------- shell: floors, walls, stairs, lift ----------
+box(43.4, 0.06, 27.4, tileMat(43.4, 27.4), 0, GF + 0.03, 0, scene, false);
+const wallM = surface('#8b9096', [6, 2], {n: 260, a: 0.14});
+box(44, CEIL - GF, 0.4, wallM, 0, GF + (CEIL - GF) / 2, -14.0);
+box(0.4, CEIL - GF, 28, wallM, -22.0, GF + (CEIL - GF) / 2, 0);
+box(0.4, CEIL - GF, 28, wallM, 22.0, GF + (CEIL - GF) / 2, 0);
+// first-floor slab, with an opening for the stairs at the back right
+const slabM = mat(C.charcoal, 0.9);
+box(35, 0.4, 28, slabM, -4.5, FFY - 0.2, 0, upper);
+box(9, 0.4, 23, slabM, 17.5, FFY - 0.2, 2.5, upper);
+box(34.6, 0.05, 27.4, tileMat(34.6, 27.4), -4.6, FFY + 0.025, 0, upper, false);
+box(8.6, 0.05, 22.6, tileMat(8.6, 22.6), 17.6, FFY + 0.025, 2.7, upper, false);
+const rise = (FFY - GF) / 16, stairM = mat(0x9ca2a8, 0.7);
+for (let i = 0; i < 16; i++) box(0.3, (i + 1) * rise, 2.4, stairM, 13.75 + i * 0.3, GF + (i + 1) * rise / 2, -12.3);
+const stairLen = Math.hypot(4.8, FFY - GF), stairAng = Math.atan2(FFY - GF, 4.8);
+for (const z of [-11.05, -13.55]) { const r = box(stairLen, 1.0, 0.05, glass, 16.0, GF + (FFY - GF) / 2 + 0.6, z, scene, false); r.rotation.z = stairAng; }
+box(3.2, 0.4, 4.9, slabM, 20.0, FFY - 0.2, -11.45, upper);
+box(5.4, 1.0, 0.05, glass, 15.7, FFY + 0.5, -9.0, upper, false);
+box(0.05, 1.0, 5, glass, 13.0, FFY + 0.5, -11.5, upper, false);
+box(2.4, CEIL - GF, 1.9, glass, 15.2, GF + (CEIL - GF) / 2, -10.0, scene, false); // glass lift beside the stairs
+const liftCar = box(2.1, 2.5, 1.6, mat(0xb8bec4, 0.4, 0.5), 15.2, GF + 1.25, -10.0);
+putSign('LIFT', 1.2, 0.4, {bg: '#3643ba', size: 0.6}, 15.2, GF + 2.9, -9.0);
+
+// ---------- exposed ceilings: ducts, red sprinkler pipes, linear LEDs and triangle lights ----------
+const ductM = mat(0xb9bec4, 0.35, 0.8), pipeM = mat(C.red, 0.6), ledM = glow(0xffffff, 5);
+function ceiling(y, parent, xs) {
+  for (const z of [-5, 6]) { const d = cyl(0.42, 43, ductM, 0, y - 0.15, z, parent, 20, false); d.rotation.z = Math.PI / 2; }
+  for (const z of [-10, 0, 10]) { const p = cyl(0.05, 43, pipeM, 0, y + 0.2, z, parent, 8, false); p.rotation.z = Math.PI / 2; }
+  for (const x of xs) box(0.1, 0.06, 9, ledM, x, y - 0.6, 0, parent, false);
+  for (const x of xs) box(0.1, 0.06, 7, ledM, x, y - 0.6, -10.5, parent, false);
+}
+function triangle(x, y, z, s, m, parent, rotY = 0) { // Decathlon's triangle pendant
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(-0.25, rotY, 0); parent.add(g);
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2 * Math.PI / 3, b = a + 2 * Math.PI / 3;
+    const p1 = [Math.cos(a) * s, Math.sin(a) * s], p2 = [Math.cos(b) * s, Math.sin(b) * s];
+    const bar = box(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), 0.08, 0.08, m, (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, 0, g, false);
+    bar.rotation.z = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+  }
+  for (const dx of [-s * 0.6, s * 0.6]) box(0.01, 1.2, 0.01, C.black, x + dx, y + 0.9, z, parent, false);
+  return g;
+}
+box(44, 0.02, 28, mat(0x24272b, 0.95), 0, FFY - 0.41, 0, upper, false); // dark underside
+ceiling(FFY - 0.45, upper, [-18, -10, -2, 6, 14]);
+[[-14, -4], [-3, -2], [8, -2], [3, 5]].forEach(([x, z]) => triangle(x, 3.95, z, 1.0, ledM, upper));
+const blueTri = triangle(-4.5, 3.95, 10, 1.15, glow(0x3b5bff, 2.6), upper, Math.PI / 2);
+box(44, 0.02, 28, mat(0x24272b, 0.95), 0, CEIL - 0.01, 0, lid, false);
+ceiling(CEIL - 0.25, lid, [-16, -8, 0, 8, 16]);
+[[-14, -3], [0, -2], [12, 0]].forEach(([x, z]) => triangle(x, CEIL - 1.4, z, 1.2, ledM, lid));
+// interior lighting
+for (const [x, z] of [[-14, -6], [-3, -4], [8, -4], [-6, 9], [15, 9], [-15, 6]]) {
+  const l = new THREE.PointLight(0xfff4e6, 26, 20, 1.6); l.position.set(x, 4.6, z); scene.add(l);
+}
+for (const [x, z] of [[-14, -4], [-2, 0], [12, -2], [6, 8]]) {
+  const l = new THREE.PointLight(0xfff4e6, 28, 20, 1.6); l.position.set(x, CEIL - 0.9, z); upper.add(l);
+}
+
+// ---------- fixtures ----------
+function slatwall(parent, x, y, z, w, h, rotY, palette, rows, item) { // black slatwall with stock
+  const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), slatMat(w, h));
+  p.position.set(x, y, z); p.rotation.y = rotY; p.receiveShadow = true; parent.add(p);
+  const ax = Math.cos(rotY), az = -Math.sin(rotY), nx = Math.sin(rotY), nz = Math.cos(rotY);
+  for (let r = 0; r < rows; r++) {
+    const yy = y - h / 2 + 0.45 + r * (h - 0.6) / Math.max(1, rows - 1);
+    for (let u = -w / 2 + item[0]; u < w / 2 - item[0] / 2; u += item[0] * 1.35) {
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      const w2 = Math.abs(ax) > 0.5 ? item[0] : item[2], d2 = Math.abs(ax) > 0.5 ? item[2] : item[0];
+      prod(parent, x + ax * u + nx * (item[2] / 2 + 0.08), yy, z + az * u + nz * (item[2] / 2 + 0.08), w2, item[1], d2, c);
+    }
+  }
+}
+function twoSided(text, w, h, opts, x, y, z, rotY, parent) { // back-to-back, so it reads from both sides
+  for (const s of [1, -1]) putSign(text, w, h, opts, x + Math.sin(rotY) * 0.012 * s, y, z + Math.cos(rotY) * 0.012 * s, rotY + (s < 0 ? Math.PI : 0), parent);
+}
+function header(parent, x, y, z, text, sub, rotY) {
+  twoSided(text, 1.25, 0.42, {bg: '#3643ba', size: 0.5}, x, y, z, rotY, parent);
+  if (sub) twoSided(sub, 1.25, 0.34, {bg: '#1c1d20', size: 0.42, weight: 600}, x, y - 0.4, z, rotY, parent);
+}
+function gondola(parent, x, z, len, floorY, labels, palette = WEAR) { // white pegboard gondola, blue end headers
+  box(1.1, 2.3, len, pegMat, x, floorY + 1.15, z, parent);
+  box(1.2, 0.12, len + 0.1, C.white, x, floorY + 0.06, z, parent);
+  for (const side of [-1, 1]) for (const yy of [0.75, 1.35, 1.95]) for (let u = -len / 2 + 0.4; u < len / 2 - 0.2; u += 0.55)
+    prod(parent, x + side * 0.66, floorY + yy, z + u, 0.18, 0.42, 0.4, pick(palette));
+  for (const end of [-1, 1]) {
+    const ez = z + end * (len / 2 + 0.02);
+    header(parent, x, floorY + 2.75, ez + end * 0.03, labels[0], labels[1], end > 0 ? 0 : Math.PI);
+    box(0.7, 0.35, 0.45, BRAND, x, floorY + 0.2, ez + end * 0.25, parent); // blue basket
+  }
+}
+// ---- realistic people: clothing and skin recoloured per person, walk/idle clips blended ----
+const actors = [];
+const BOTTOMS = [0x2c3e63, 0x1f2a44, 0x1c1d20, 0x4a4f57, 0xb8a888, 0x3b4a3a, 0x5a6b8c, 0x6e5a48];
+const FEET = [0xf2f2f2, 0x1c1d20, 0x8a8f96, 0xdedad2, 0x3643ba];
+const SKINS = [[1.0, 1.0, 1.0], [1.12, 1.05, 0.98], [0.9, 0.85, 0.8], [1.22, 1.12, 1.0], [0.8, 0.74, 0.7]];
+const lumOf = (() => { // average linear luminance of a texture, used to re-shade garments with a new colour
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', {willReadFrequently: true});
+  return (tex, fallback) => {
+    if (!tex?.image) return fallback; g.clearRect(0, 0, 32, 32); g.drawImage(tex.image, 0, 0, 32, 32);
+    const d = g.getImageData(0, 0, 32, 32).data; let s = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { const l = x => Math.pow(x / 255, 2.2); s += 0.299 * l(d[i]) + 0.587 * l(d[i + 1]) + 0.114 * l(d[i + 2]); n++; }
+    return n ? Math.max(0.02, s / n) : fallback;
+  };
+})();
+const matCache = new Map();
+function garment(base, color) { // keeps the fabric folds, replaces the colour
+  const key = base.uuid + color;
+  if (matCache.has(key)) return matCache.get(key);
+  const m = base.clone(), ref = lumOf(base.map, 0.3), u = {value: new THREE.Color(color)};
+  m.onBeforeCompile = sh => { sh.uniforms.uCol = u; sh.fragmentShader = 'uniform vec3 uCol;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+    `#include <map_fragment>\n diffuseColor.rgb = uCol * clamp(dot(diffuseColor.rgb, vec3(.299,.587,.114)) / ${ref.toFixed(4)}, 0.3, 1.7);`); };
+  m.customProgramCacheKey = () => 'garment' + ref.toFixed(4);
+  matCache.set(key, m); return m;
+}
+function skinned(base, tone) {
+  const key = base.uuid + tone.join();
+  if (!matCache.has(key)) { const m = base.clone(); m.color.setRGB(...tone); matCache.set(key, m); }
+  return matCache.get(key);
+}
+// Michelle wears one texture for everything, so clothing is found by which bones move each vertex.
+function regionize(mesh) {
+  const g = mesh.geometry; if (g.attributes.aRegion) return;
+  const si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+  const cls = mesh.skeleton.bones.map(b => { const n = b.name.replace('mixamorig', '');
+    return /^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder|LeftArm|RightArm)$/.test(n) ? 0 : /^(Hips|LeftUpLeg|RightUpLeg|LeftLeg|RightLeg)$/.test(n) ? 1 : /(Foot|ToeBase|Toe_End)$/.test(n) ? 2 : -1; });
+  const arr = new Float32Array(si.count * 3);
+  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) { const c = cls[si.getComponent(i, k)]; if (c >= 0) arr[i * 3 + c] += sw.getComponent(i, k); }
+  g.setAttribute('aRegion', new THREE.BufferAttribute(arr, 3));
+}
+function outfit(base, v) {
+  const key = base.uuid + JSON.stringify(v);
+  if (matCache.has(key)) return matCache.get(key);
+  const m = base.clone(), U = {uTop: {value: new THREE.Color(v.top)}, uBottom: {value: new THREE.Color(v.bottom)}, uShoe: {value: new THREE.Color(v.shoe)}, uSkin: {value: new THREE.Vector3(...v.skin)}};
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'attribute vec3 aRegion;\nvarying vec3 vRegion;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRegion = aRegion;');
+    sh.fragmentShader = 'uniform vec3 uTop, uBottom, uShoe, uSkin;\nvarying vec3 vRegion;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    {
+      vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(.299,.587,.114));
+      float skin = smoothstep(0.02, 0.06, c.r - c.b) * (1.0 - smoothstep(0.5, 0.62, c.g / max(c.r, 1e-3))) * smoothstep(0.06, 0.12, c.b / max(c.r, 1e-3));
+      vec3 cloth = c;
+      cloth = mix(cloth, uTop * clamp(lum / 0.035, 0.35, 1.5), clamp(vRegion.x * 1.6, 0.0, 1.0));
+      cloth = mix(cloth, uBottom * clamp(lum / 0.45, 0.35, 1.4), clamp(vRegion.y * 1.6, 0.0, 1.0));
+      cloth = mix(cloth, uShoe * clamp(lum / 0.25, 0.35, 1.4), clamp(vRegion.z * 1.6, 0.0, 1.0));
+      diffuseColor.rgb = mix(cloth, c * uSkin, skin);
+    }`);
+  };
+  m.customProgramCacheKey = () => 'outfit';
+  matCache.set(key, m); return m;
+}
+function character(T, v, height) {
+  const root = SkeletonUtils.clone(T.root);
+  root.scale.multiplyScalar(T.unit * height);
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = !!v.shadow; o.frustumCulled = false;
+    if (T.kind === 'woman') { regionize(o); o.material = outfit(o.material, v); }
+    else if (T.kind === 'bot') o.material = garment(o.material, 0xe9e7e2);
+    else if (/Outfit_Top/.test(o.name)) o.material = garment(o.material, v.top);
+    else if (/Outfit_Bottom/.test(o.name)) o.material = garment(o.material, v.bottom);
+    else if (/Footwear/.test(o.name)) o.material = garment(o.material, v.shoe);
+    else if (/Wolf3D_(Body|Head)$/.test(o.name)) o.material = skinned(o.material, v.skin);
+    else if (/Beard/.test(o.name)) o.visible = v.beard;
+    else if (/Headwear/.test(o.name)) o.visible = v.cap;
+  });
+  const mixer = new THREE.AnimationMixer(root), walk = mixer.clipAction(T.walk), idle = mixer.clipAction(T.idle);
+  walk.play(); idle.play(); walk.time = Math.random() * T.walk.duration; idle.time = Math.random() * T.idle.duration;
+  const anim = {mixer, walk, idle, move: v.still ? 0 : 1, target: v.still ? 0 : 1, speed: 1, height};
+  walk.setEffectiveWeight(anim.move); idle.setEffectiveWeight(1 - anim.move); mixer.update(0);
+  return {root, anim};
+}
+let flip = 0;
+function person(shirt, {vest = false, child = false, parent = scene, still = false, shadow = false, mannequin = false} = {}) {
+  if (!HUM) return simplePerson(shirt, {vest, child, parent});
+  const g = new THREE.Group(); parent.add(g);
+  const woman = !mannequin && (flip++ % 5) % 2 === 1;
+  const v = {top: vest ? BRAND : shirt, bottom: vest ? 0x1f2433 : pick(BOTTOMS), shoe: pick(FEET), skin: pick(SKINS), beard: Math.random() < 0.45, cap: Math.random() < 0.35, still, shadow};
+  const height = mannequin ? 1.85 : child ? rand(1.05, 1.3) : woman ? rand(1.52, 1.68) : rand(1.64, 1.82);
+  const {root, anim} = character(mannequin ? HUM.bot : woman ? HUM.woman : HUM.man, v, height);
+  g.add(root); g.userData.anim = anim; anim.g = g;
+  if (!mannequin) actors.push(anim);
+  return g;
+}
+function simplePerson(shirt, {vest = false, child = false, parent = scene} = {}) {
+  const g = new THREE.Group(); const s = child ? 0.62 : 1;
+  box(0.34 * s, 0.85 * s, 0.24 * s, pick([0x2b3440, 0x3b4a6b, 0x1c1d20, 0x56607a]), 0, 0.43 * s, 0, g);
+  box(0.46 * s, 0.72 * s, 0.28 * s, shirt, 0, 1.2 * s, 0, g);
+  if (vest) { box(0.5, 0.58, 0.31, BRAND, 0, 1.2, 0, g); putSign('DECATHLON', 0.4, 0.08, {bg: null, size: 0.9}, 0, 1.38, 0.16, 0, g); }
+  ball(0.18 * s, C.skin, 0, 1.76 * s, 0, g);
+  ball(0.185 * s, 0x1b1410, 0, 1.83 * s, -0.03, g).scale.set(1, 0.6, 1);
+  parent.add(g); return g;
+}
+const BIKE = {
+  tyre: new THREE.TorusGeometry(0.33, 0.028, 10, 40), rim: new THREE.TorusGeometry(0.3, 0.012, 6, 40), hub: new THREE.CylinderGeometry(0.03, 0.03, 0.09, 12).rotateX(Math.PI / 2),
+  spokes: (() => { const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, s = i % 2 ? 0.035 : -0.035; pts.push(0, 0, s, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0); } return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); })(),
+  rubber: new THREE.MeshStandardMaterial({color: 0x18181a, roughness: 0.9}), alloy: new THREE.MeshStandardMaterial({color: 0xc9ccd0, roughness: 0.3, metalness: 0.9}),
+  dark: new THREE.MeshStandardMaterial({color: 0x1d1e21, roughness: 0.6}), spokeM: new THREE.LineBasicMaterial({color: 0x9da2a8})
+};
+function bike(parent, color, x, y, z, rotY = 0, upright = false) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; if (upright) g.rotation.z = Math.PI / 2.4; parent.add(g);
+  const frame = new THREE.MeshPhysicalMaterial({color, roughness: 0.25, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.08});
+  const P = (x, y) => new THREE.Vector3(x, y, 0);
+  const tube = (a, b, r = 0.022, m = frame) => { // a real round tube between two points
+    const d = b.clone().sub(a), t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), m);
+    t.position.copy(a).add(b).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(t); return t;
+  };
+  for (const dx of [-0.52, 0.52]) {
+    const w = new THREE.Group(); w.position.set(dx, 0.36, 0); g.add(w);
+    w.add(new THREE.Mesh(BIKE.tyre, BIKE.rubber), new THREE.Mesh(BIKE.rim, BIKE.alloy), new THREE.Mesh(BIKE.hub, BIKE.alloy), new THREE.LineSegments(BIKE.spokes, BIKE.spokeM));
+  }
+  const rear = P(-0.52, 0.36), front = P(0.52, 0.36), bb = P(-0.05, 0.3), seat = P(-0.2, 0.82), head = P(0.36, 0.8), headLow = P(0.4, 0.66);
+  tube(bb, seat, 0.026); tube(seat, head, 0.024); tube(bb, headLow, 0.03); tube(rear, bb, 0.016); tube(rear, seat.clone().lerp(bb, 0.12), 0.014);
+  tube(headLow, front, 0.017, BIKE.alloy); tube(head, P(0.38, 0.95), 0.02, BIKE.alloy);
+  tube(P(0.38, 0.95), P(0.3, 0.97), 0.014, BIKE.dark);
+  const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.56, 8), BIKE.dark); hb.rotation.x = Math.PI / 2; hb.position.set(0.3, 0.97, 0); g.add(hb);
+  tube(seat, P(-0.23, 0.9), 0.014, BIKE.alloy);
+  const saddle = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.05, 0.12, 2, 0.02), BIKE.dark); saddle.position.set(-0.24, 0.92, 0); g.add(saddle);
+  const crank = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 24), BIKE.alloy); crank.rotation.x = Math.PI / 2; crank.position.set(-0.05, 0.3, 0.05); g.add(crank);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+// =====================================================================================
+// ANDHERI INTERIOR (India only): everything until the Orchard section below.
+// =====================================================================================
+mk = begin('in');
+// ---------- GROUND FLOOR ----------
+// Entrance: "2 Hour Quick Delivery", bike display, Earn Points standee, blue baskets.
+box(4.6, 0.02, 2.4, mat(0x3a3c40, 0.95), 8, GF + 0.07, 12.4, scene, false); // entrance mat
+for (let k = 0; k < 7; k++) box(0.62, 0.34, 0.44, BRAND, 12.4, GF + 0.18 + k * 0.3, 12.9 + (k % 2) * 0.02);
+const standee = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.1), new THREE.MeshBasicMaterial({side: THREE.DoubleSide, map: canvasTex(360, 630, (g, W, H) => {
+  g.fillStyle = '#3643ba'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `800 52px ${FONT}`; g.textAlign = 'center';
+  ['Earn Points', 'for Every', 'Move'].forEach((l, i) => g.fillText(l, W / 2, 110 + i * 62));
+  g.font = `600 30px ${FONT}`; g.fillText('Decathlon app', W / 2, H - 70);
+})}));
+standee.position.set(17.5, GF + 1.15, 9.6); standee.rotation.y = -0.5; scene.add(standee);
+putSign('⚡ 2 Hour Quick Delivery', 5.2, 0.8, {bg: '#3643ba', size: 0.46}, 8, GF + 4.1, 13.72, Math.PI);
+const bikeColors = [0x9fd3b0, 0x2e7d5b, 0xe2e2e2, 0x3643ba, 0xd23c3c, 0x1c1d20, 0xf2a93b, 0x6aa9d9];
+for (let i = 0; i < 6; i++) bike(scene, bikeColors[i], 14.6 + i * 1.15, GF, 7.0, Math.PI / 2);
+box(7.2, 0.08, 0.8, C.steel, 17.5, GF + 0.04, 7.0);
+slatwall(scene, 21.75, GF + 2.6, 8.5, 10, 4.6, -Math.PI / 2, [0xffffff], 0, [1, 1, 1]);
+for (let i = 0; i < 5; i++) { bike(scene, bikeColors[(i + 2) % 8], 21.3, GF + 1.0, 4.6 + i * 1.9, -Math.PI / 2); bike(scene, bikeColors[(i + 5) % 8], 21.3, GF + 2.9, 4.6 + i * 1.9, -Math.PI / 2); }
+const helmetC = [0xd23c3c, 0x3643ba, 0xffffff, 0x1c1d20, 0xf2a93b];
+for (let i = 0; i < 10; i++) ball(0.16, helmetC[i % 5], 21.55, GF + 3.9 + (i % 2) * 0.35, 4.6 + Math.floor(i / 2) * 1.9);
+putSign('CYCLING', 2.4, 0.6, {bg: '#3643ba', size: 0.55}, 21.68, GF + 4.6, 8.5, -Math.PI / 2);
+bike(scene, 0x9fd3b0, 15.5, GF, 10.6, 0.3); // the green bike left out in the aisle (our 29 Nov photo)
+
+// Checkout: deep-blue walls, "Satisfied or Satisfied", assisted & self checkout, returns screen, meeting room.
+const deepBlue = mat(BRAND_DEEP, 0.6);
+box(0.3, 4.4, 9.6, deepBlue, -12, GF + 2.2, 9.0);
+box(10.6, 4.4, 0.12, deepBlue, -6.8, GF + 2.2, 13.75);
+putSign('Satisfied', 4.4, 0.9, {bg: null, size: 0.8, weight: 800}, -11.82, GF + 3.3, 9.6, Math.PI / 2);
+putSign('or Satisfied', 4.4, 0.9, {bg: null, size: 0.8, weight: 800}, -11.82, GF + 2.45, 9.6, Math.PI / 2);
+box(0.08, 2.3, 1.1, mat(0x1b268a, 0.5), -11.82, GF + 1.15, 12.4);
+putSign('MEETING ROOM', 0.8, 0.18, {bg: '#ffffff', fg: '#1b268a', size: 0.6}, -11.76, GF + 1.75, 12.4, Math.PI / 2);
+const screens = [];
+const counters = [[-9.6, 'Assisted Checkout'], [-7.1, 'Assisted Checkout'], [-4.6, 'Self Checkout'], [-2.1, 'Self Checkout'], [0.4, 'Self Checkout']];
+counters.forEach(([x, label]) => {
+  box(1.7, 1.0, 0.75, BRAND, x, GF + 0.5, 9.0);
+  putSign(label, 1.4, 0.32, {bg: null, size: 0.5}, x, GF + 0.45, 8.61, Math.PI);
+  box(1.75, 0.08, 0.85, C.black, x, GF + 1.04, 9.0);
+  box(1.6, 0.45, 0.6, mat(0x2a2b2f, 0.7, 0.4), x + 0.1, GF + 0.7, 9.0, scene, false);
+  cyl(0.04, 1.2, C.black, x - 0.55, GF + 1.6, 9.2);
+  const m = new THREE.MeshStandardMaterial({color: 0x0b1a33, emissive: 0x3b78ff, emissiveIntensity: 0.6, roughness: 0.3});
+  screens.push(m);
+  const scr = box(0.62, 0.46, 0.06, m, x - 0.55, GF + 2.15, 9.12); scr.rotation.y = Math.PI;
+  box(0.68, 0.52, 0.04, C.black, x - 0.55, GF + 2.15, 9.17, scene, false);
+  prod(scene, x + 0.3, GF + 1.18, 9.0, 0.3, 0.2, 0.25, pick([0xa6e3c0, 0xf3b7c6, 0x9fc6ff]));
+});
+cyl(0.04, 2.3, C.black, -11.2, GF + 1.15, 10.8);
+putSign('EXCHANGE & RETURNS ONLY', 0.9, 0.6, {bg: '#1f3fd6', size: 0.13, weight: 800}, -11.2, GF + 2.6, 10.8, Math.PI / 2.6);
+putSign('Billing Counter  ←', 3.2, 0.7, {bg: '#26307f', size: 0.48}, -1.5, 4.3, 4.6, Math.PI / 2);
+box(0.01, 0.7, 0.01, C.black, -1.5, 5.0, 3.5, scene, false); box(0.01, 0.7, 0.01, C.black, -1.5, 5.0, 5.7, scene, false);
+const cctv = new THREE.Group(); cctv.position.set(-3, FFY - 0.75, 7.2); scene.add(cctv);
+ball(0.2, 0xffffff, 0, 0, 0, cctv); const camLed = ball(0.04, new THREE.MeshBasicMaterial({color: 0xff3b30}), 0.12, -0.12, 0.08, cctv);
+function qr(x, y, z, rotY) {
+  const map = canvasTex(200, 240, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 240); g.fillStyle = '#111';
+    for (let i = 0; i < 17; i++) for (let j = 0; j < 17; j++) if ((i * 7 + j * 13 + i * j) % 3 === 0 || (i < 5 && j < 5) || (i < 5 && j > 11) || (i > 11 && j < 5)) g.fillRect(15 + i * 10, 15 + j * 10, 10, 10);
+    g.font = `800 24px ${FONT}`; g.textAlign = 'center'; g.fillText('FEEDBACK', 100, 222); });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.5), new THREE.MeshBasicMaterial({map})); p.position.set(x, y, z); p.rotation.y = rotY; scene.add(p);
+}
+qr(-11.82, GF + 1.6, 7.0, Math.PI / 2); qr(-4.6, GF + 0.75, 8.6, Math.PI); qr(-2.1, GF + 0.75, 8.6, Math.PI);
+
+// Gondolas labelled by sport and customer group.
+gondola(scene, -3, -3, 7, GF, ['Fitness', 'Women · Apparels']);
+gondola(scene, 0.5, -3, 7, GF, ['Fitness', 'Men · Apparels']);
+gondola(scene, 4, -3, 7, GF, ['Running', 'Apparels']);
+gondola(scene, 7.5, -3, 7, GF, ['Ready to play?', 'Accessories'], SHOE);
+// size baskets with folded clothing at the front of the aisles
+['XS', 'S', 'M', 'L', 'XL'].forEach((s, i) => {
+  const x = [-3, 0.5, 4, 7.5, 11.8][i];
+  cyl(0.5, 0.75, mat(0x1c1d20, 0.8), x, GF + 0.38, 1.7);
+  for (let k = 0; k < 3; k++) prod(scene, x, GF + 0.85 + k * 0.12, 1.7, 0.6, 0.11, 0.45, pick(WEAR));
+  putSign(s, 0.55, 0.3, {bg: '#ffd400', fg: '#1c1d20', size: 0.7, weight: 800}, x, GF + 0.45, 2.21);
+});
+// apparel slatwall along the back wall, with mannequins
+slatwall(scene, 3, GF + 1.7, -13.75, 18, 2.6, 0, WEAR, 3, [0.32, 0.6, 0.3]);
+putSign('Ready to play?', 4, 0.7, {bg: '#3643ba', size: 0.5}, 3, GF + 3.5, -13.7);
+for (const [x, c] of [[9.6, 0x9aa4b1], [10.8, 0x1c1d20]]) { const m = person(c, {mannequin: true, still: true}); m.position.set(x, GF + 0.15, -12.4); if (!HUM) m.children.forEach(o => { if (o.geometry?.type === 'SphereGeometry') o.material = mat(0xd9d9d9); }); box(0.6, 0.15, 0.6, C.black, x, GF + 0.07, -12.4); }
+
+// Footwear: long shoe gondolas and shoe walls, a "Running" column.
+for (const x of [-17.5, -14, -10.5]) {
+  box(1.3, 2.2, 11, mat(0x1c1d20, 0.8), x, GF + 1.1, -6, scene);
+  for (const side of [-1, 1]) for (let r = 0; r < 5; r++) for (let u = -5.2; u < 5.2; u += 0.42)
+    prod(scene, x + side * 0.75, GF + 0.3 + r * 0.42, -6 + u, 0.3, 0.13, 0.32, pick(SHOE));
+  putSign(x === -10.5 ? 'Running' : x === -14 ? 'Walking' : 'Outdoor Sports', 1.2, 0.4, {bg: '#3643ba', size: 0.48}, x, GF + 2.5, -0.47);
+}
+slatwall(scene, -21.75, GF + 1.7, -4, 18, 2.6, Math.PI / 2, SHOE, 6, [0.32, 0.13, 0.3]);
+box(0.8, 4.4, 0.8, C.white, -9.4, GF + 2.2, 0.4);
+putSign('RUNNING', 0.5, 2.2, {bg: '#ffffff', fg: '#1c1d20', size: 0.2, weight: 800}, -9.4, GF + 2.4, 0.81);
+for (const x of [-17.5, -14]) box(1.2, 0.42, 0.45, mat(0x2b2e33), x, GF + 0.21, 2.6); // try-on benches
+for (const [x, z] of [[-17.5, -0.2], [-14, -0.2]]) putSign('999', 0.6, 0.35, {bg: '#ffd400', fg: '#1c1d20', size: 0.7, weight: 800}, x, GF + 2.05, z + 0.32);
+
+// ---------- FIRST FLOOR (upstairs) ----------
+// Fitness: wooden platform with exercise bikes and cross-trainers, dumbbells, yoga mats, gym balls.
+box(13, 0.1, 9, mat(C.oak, 0.55), -14, FFY + 0.05, -4.5, upper);
+const fit = new THREE.Group(); upper.add(fit);
+function spinBike(x, z) {
+  box(0.35, 0.1, 1.1, C.black, x, FFY + 0.15, z, fit); cyl(0.05, 0.85, C.black, x, FFY + 0.6, z - 0.25, fit);
+  box(0.32, 0.08, 0.28, C.black, x, FFY + 1.05, z - 0.25, fit); cyl(0.05, 0.95, C.black, x, FFY + 0.62, z + 0.35, fit);
+  box(0.55, 0.06, 0.08, C.black, x, FFY + 1.1, z + 0.4, fit);
+  const f = cyl(0.26, 0.08, 0x40454c, x, FFY + 0.48, z + 0.25, fit); f.rotation.z = Math.PI / 2;
+}
+function crossTrainer(x, z) {
+  box(0.5, 0.12, 1.7, 0xd8d8d6, x, FFY + 0.16, z, fit); box(0.45, 0.5, 0.35, 0xd8d8d6, x, FFY + 0.45, z + 0.7, fit);
+  for (const dx of [-0.18, 0.18]) { const a = box(0.05, 1.5, 0.05, 0xd8d8d6, x + dx, FFY + 0.9, z + 0.25, fit); a.rotation.x = -0.25; }
+  box(0.3, 0.25, 0.08, C.black, x, FFY + 1.55, z + 0.62, fit);
+}
+function treadmill(x, z) {
+  box(0.9, 0.22, 2.0, C.black, x, FFY + 0.2, z, fit); box(0.75, 0.03, 1.7, 0x40454c, x, FFY + 0.32, z, fit);
+  for (const dx of [-0.38, 0.38]) box(0.06, 1.2, 0.06, C.black, x + dx, FFY + 0.85, z - 0.9, fit);
+  box(0.85, 0.3, 0.2, C.black, x, FFY + 1.45, z - 0.9, fit);
+}
+[-18.5, -16.8, -15.1, -13.4].forEach(x => spinBike(x, -6.4));
+[-11.5, -9.8].forEach(x => crossTrainer(x, -6.2));
+[-18.2, -15.6].forEach(x => treadmill(x, -2.4));
+crossTrainer(-12.6, -2.4);
+// dumbbell rack and price board
+const DBX = -11, DBZ = 2.2;
+box(2.4, 0.08, 0.7, C.black, DBX, FFY + 0.5, DBZ, upper); box(2.4, 0.08, 0.7, C.black, DBX, FFY + 1.0, DBZ, upper);
+for (const dx of [-1.15, 1.15]) box(0.06, 1.2, 0.7, C.black, DBX + dx, FFY + 0.6, DBZ, upper);
+for (let i = 0; i < 6; i++) for (const y of [0.62, 1.12]) { const d = cyl(0.1, 0.32, 0x1c1d20, DBX - 0.9 + i * 0.36, FFY + y, DBZ, upper, 10); d.rotation.x = Math.PI / 2; }
+putSign('CROSS TRAINING DUMBBELL & KETTLEBELL', 2.4, 0.9, {bg: '#1c1d20', size: 0.11, weight: 800}, DBX, FFY + 1.75, DBZ + 0.38, 0, upper);
+for (let i = 0; i < 9; i++) cyl(0.09, 1.2, pick([0x3643ba, 0x6b4fa0, 0x2b2e33, 0xd96a4a, 0x4a9a8a]), -8.6 + (i % 3) * 0.22, FFY + 0.6, -11.4 + Math.floor(i / 3) * 0.22, upper, 10); // yoga mats
+box(0.6, 2.0, 3.2, C.black, -21.3, FFY + 1.0, -3, upper);
+for (let i = 0; i < 3; i++) ball(0.33, 0x2f6fd6, -21.3, FFY + 2.35, -4.1 + i * 1.1, upper);
+slatwall(upper, -12, FFY + 1.7, -13.75, 18, 2.6, 0, [0x1c1d20, 0x3643ba, 0xd23c3c, 0x6b7280], 3, [0.36, 0.36, 0.3]);
+putSign('FITNESS', 2.6, 0.6, {bg: '#3643ba', size: 0.55}, -14, FFY + 3.7, -9.6, 0, upper);
+putSign('DELIVERY & INSTALLATION FREE!', 5, 1.2, {bg: '#ffe01a', fg: '#1c1d20', size: 0.22, weight: 800}, -12, FFY + 3.55, -13.68, 0, upper);
+// The green "Second life" sign behind the exercise bikes.
+box(6.4, 2.8, 0.4, mat(0x2b2e33, 0.8), -15.4, FFY + 1.4, -9.4, upper);
+for (let i = 0; i < 12; i++) prod(upper, -18.2 + (i % 6) * 1.1, FFY + 0.9 + Math.floor(i / 6) * 0.9, -9.12, 0.6, 0.5, 0.1, pick([0x9aa4b1, 0xd23c3c, 0x3643ba, 0xffffff]));
+putSign('Second life', 1.9, 0.5, {bg: '#2e9d4f', size: 0.55, weight: 800}, -15.4, FFY + 2.55, -9.17, 0, upper);
+const secondGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.95), new THREE.MeshBasicMaterial({color: 0xb7e02a, transparent: true, opacity: 0}));
+secondGlow.position.set(-15.4, FFY + 2.55, -9.19); upper.add(secondGlow);
+// Dust: the upstairs equipment was dusty on both visits.
+const dustCount = 1100, dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = rand(-20, -6); dustPos[i * 3 + 1] = FFY + rand(0.2, 1.9); dustPos[i * 3 + 2] = rand(-9, 0); }
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({color: 0xd9ccaa, size: 0.07, transparent: true, opacity: 0.12, depthWrite: false,
+  map: canvasTex(64, 64, (g, W) => { const r = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); })});
+const dust = new THREE.Points(dustGeo, dustMat); upper.add(dust);
+
+// Outdoor & team sports: gondolas, cricket wall and carrom boards.
+gondola(upper, -1, -2.5, 8, FFY, ['Hiking', 'Outdoor Sports']);
+gondola(upper, 2.5, -2.5, 8, FFY, ['Outdoor Sports', 'Camping']);
+gondola(upper, 6, -2.5, 8, FFY, ['Team Sports', 'Football'], SHOE);
+box(0.5, 2.8, 12, C.black, 21.6, FFY + 1.4, -2, upper);
+for (let i = 0; i < 16; i++) { const bat = box(0.14, 1.0, 0.08, 0xd9b779, 21.25, FFY + 1.35 + (i % 2) * 0.05, -7.4 + i * 0.7, upper); bat.rotation.z = 0.05; box(0.05, 0.35, 0.05, 0x3b2a1c, 21.25, FFY + 2.0, -7.4 + i * 0.7, upper, false); }
+for (const z of [-6, -2.5, 1, 4]) { box(1.0, 0.6, 1.0, BRAND, 19.8, FFY + 0.3, z, upper); for (let k = 0; k < 6; k++) ball(0.11, k % 2 ? 0xc8102e : 0xf2f2ee, 19.6 + (k % 3) * 0.2, FFY + 0.7, z - 0.2 + Math.floor(k / 3) * 0.3, upper); }
+putSign('CRICKET', 2.8, 0.7, {bg: '#3643ba', size: 0.55}, 21.32, FFY + 3.4, -2, -Math.PI / 2, upper);
+function carromTable(x, z, pieces) {
+  box(2.1, 0.12, 2.1, 0x9a6538, x, FFY + 0.85, z, upper); box(1.85, 0.02, 1.85, 0xf1dfb4, x, FFY + 0.92, z, upper, false);
+  for (const [dx, dz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) { cyl(0.05, 0.8, C.black, x + dx, FFY + 0.4, z + dz, upper); cyl(0.07, 0.02, 0x111111, x + dx * 0.88, FFY + 0.94, z + dz * 0.88, upper); }
+  if (pieces) for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; pieces.push(cyl(0.045, 0.02, i % 2 ? 0x111111 : 0xf5f0e0, x + Math.cos(a) * 0.18, FFY + 0.94, z + Math.sin(a) * 0.18, upper, 12)); }
+}
+const carromPieces = [];
+carromTable(11, 4.6, carromPieces); carromTable(14, 4.6);
+const striker = cyl(0.06, 0.025, 0xe03a3a, 11, FFY + 0.94, 5.3, upper, 12);
+for (let i = 0; i < 5; i++) { const b = box(0.9, 0.9, 0.05, 0x9a6538, 17.2 + i * 0.12, FFY + 0.5, 5.6 - i * 0.06, upper); b.rotation.x = -0.15; }
+putSign('Indoor games · Carrom', 3, 0.6, {bg: '#3643ba', size: 0.4}, 12.5, FFY + 3.2, 4.6, 0, upper);
+slatwall(upper, 13, FFY + 1.7, -13.75, 14, 2.6, 0, WEAR, 3, [0.34, 0.6, 0.3]);
+end(mk);
+const dustFilm = new THREE.MeshStandardMaterial({color: 0xd6c9a6, roughness: 1, transparent: true, opacity: 0.08, depthWrite: false});
+fit.children.slice().forEach(m => { const f = new THREE.Mesh(m.geometry, dustFilm); f.position.copy(m.position); f.rotation.copy(m.rotation); f.scale.setScalar(1.04); fit.add(f); });
+
+// =====================================================================================
+// ORCHARD INTERIOR (Singapore only). Its own floor plan, laid out from 2020 launch coverage:
+// cycling, yoga and fitness at the front of both levels; Level 1 is Scan & Pay only (no tills);
+// a running test track with the 3D foot scanner in the running aisle; a basketball test zone and
+// VR camping; an Innovation Wall; an RFID stock robot; 100% digital shelf labels; a community space.
+// Finishes and exact positions are illustrative: no source shows a floor plan or the finishes.
+// =====================================================================================
+mk = begin('sg');
+// Finishes: pale polished concrete floors, light ceilings and walls (illustrative), so it reads apart from Andheri.
+const concrete = (w, d) => surface('#cbcac4', [w / 5, d / 5], {rough: 0.36, n: 320, a: 0.08});
+box(43.4, 0.012, 27.4, concrete(43.4, 27.4), 0, GF + 0.068, 0, scene, false);
+box(34.6, 0.012, 27.4, concrete(34.6, 27.4), -4.6, FFY + 0.058, 0, upper, false);
+box(8.6, 0.012, 22.6, concrete(8.6, 22.6), 17.6, FFY + 0.058, 2.7, upper, false);
+const ceilSG = mat(0xe6e4de, 0.9), wallSG = mat(0xece9e2, 0.85);
+box(35, 0.02, 28, ceilSG, -4.5, FFY - 0.44, 0, upper, false); box(9, 0.02, 23, ceilSG, 17.5, FFY - 0.44, 2.5, upper, false);
+box(44, 0.02, 28, ceilSG, 0, CEIL - 0.05, 0, lid, false);
+for (const [y0, y1, par] of [[GF, FFY - 0.45, scene], [FFY, CEIL, upper]]) {
+  const h = y1 - y0, y = y0 + h / 2;
+  box(0.02, h, 27.6, wallSG, -21.78, y, 0, par, false);
+  box(0.02, h, 27.6, wallSG, 21.78, y, 0, par, false);
+  box(43.6, h, 0.02, wallSG, 0, y, -13.78, par, false);
+}
+const banner = (text, x, y, z, rotY = 0, parent = scene, w = 3.2) => { // a hanging zone sign
+  twoSided(text, w, 0.62, {bg: '#3643ba', size: 0.46, weight: 800}, x, y, z, rotY, parent);
+  for (const dx of [-w * 0.4, w * 0.4]) box(0.012, 0.9, 0.012, C.black, x + Math.cos(rotY) * dx, y + 0.76, z - Math.sin(rotY) * dx, parent, false);
+};
+const group = (parent, x, y, z, rotY = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; parent.add(g); return g; };
+function treadmillAt(parent, x, y, z, rotY = 0) { // console at local +z
+  const g = group(parent, x, y, z, rotY);
+  box(0.9, 0.22, 2.0, C.black, 0, 0.2, 0, g); box(0.75, 0.03, 1.7, 0x40454c, 0, 0.32, 0, g);
+  for (const dx of [-0.38, 0.38]) box(0.06, 1.2, 0.06, C.black, dx, 0.85, 0.9, g);
+  box(0.85, 0.3, 0.2, C.black, 0, 1.45, 0.9, g);
+}
+function spinAt(parent, x, y, z, rotY = 0) {
+  const g = group(parent, x, y, z, rotY);
+  box(0.35, 0.1, 1.1, C.black, 0, 0.1, 0, g); cyl(0.05, 0.85, C.black, 0, 0.55, -0.25, g); box(0.32, 0.08, 0.28, C.black, 0, 1.0, -0.25, g);
+  cyl(0.05, 0.95, C.black, 0, 0.57, 0.35, g); box(0.55, 0.06, 0.08, C.black, 0, 1.05, 0.4, g);
+  const f = cyl(0.26, 0.08, 0x40454c, 0, 0.43, 0.25, g); f.rotation.z = Math.PI / 2;
+}
+function gondolaX(parent, cx, cz, len, floorY, labels, palette) { // a gondola running along x, with digital labels
+  const g = group(parent, cx, 0, cz, Math.PI / 2);
+  gondola(g, 0, 0, len, floorY, labels, palette);
+  for (const side of [-1, 1]) for (const yy of [0.75, 1.35, 1.95]) for (let u = -len / 2 + 0.4; u < len / 2 - 0.2; u += 0.55)
+    prod(g, side * 0.77, floorY + yy - 0.27, u, 0.03, 0.07, 0.14, 0xe4e8e2); // e-paper price label under each facing
+}
+function domeTent(parent, x, z, s, color) {
+  const t = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({color, roughness: 0.75, side: THREE.DoubleSide}));
+  t.scale.set(s * 1.2, s * 0.95, s); place(t, x, FFY, z, parent);
+  const door = new THREE.Mesh(new THREE.CircleGeometry(s * 0.42, 16, 0, Math.PI), mat(0x15161a, 0.9)); door.position.set(x, FFY + 0.01, z + s * 1.01); door.scale.y = 1.4; parent.add(door);
+}
+const panelTex = (lines, sub) => canvasTex(256, 900, (g, W, H) => { // Scan & Pay totem face with a QR code
+  g.fillStyle = '#3643ba'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center';
+  g.font = `800 48px ${FONT}`; lines.forEach((l, i) => g.fillText(l, W / 2, 90 + i * 56));
+  g.fillRect(38, 230, 180, 180); g.fillStyle = '#111';
+  for (let i = 0; i < 15; i++) for (let j = 0; j < 15; j++) if ((i * 5 + j * 11 + i * j) % 3 === 0 || (i < 4 && j < 4) || (i < 4 && j > 10) || (i > 10 && j < 4)) g.fillRect(45 + i * 11, 237 + j * 11, 11, 11);
+  g.fillStyle = '#fff'; g.font = `600 27px ${FONT}`; sub.forEach((l, i) => g.fillText(l, W / 2, 480 + i * 40));
+});
+const rfidGlow = glow(0x5cc8ff, 1.8), screenGlow = c => new THREE.MeshStandardMaterial({color: 0x0b1a33, emissive: c, emissiveIntensity: 0.75, roughness: 0.3});
+const YOGA = [0x6b4fa0, 0x3643ba, 0x4a9a8a, 0xd96a4a, 0x9fd3b0, 0x2b2e33];
+const BIKES = [0x9fd3b0, 0x2e7d5b, 0xe2e2e2, 0x3643ba, 0xd23c3c, 0x1c1d20, 0xf2a93b, 0x6aa9d9];
+
+// ---- Level 1, front: yoga (left), fitness (centre), Click & Collect and Scan & Pay (by the door), cycling (right)
+for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) box(0.62, 0.012, 1.75, YOGA[(i + j) % YOGA.length], -19.2 + i * 1.8, GF + 0.08, 8.3 + j * 2.0, scene, false);
+for (let i = 0; i < 18; i++) cyl(0.08, 0.62, pick(YOGA), -21.4 + (i % 2) * 0.2, GF + 0.38, 7.2 + Math.floor(i / 2) * 0.65, scene, 10); // rolled mats
+for (let i = 0; i < 8; i++) box(0.23, 0.12, 0.15, pick([0x9fc6ff, 0xb9a6e0, 0x9fd3b0]), -12.9, GF + 0.13 + Math.floor(i / 4) * 0.13, 8.2 + (i % 4) * 0.3); // yoga blocks
+banner('YOGA', -16.5, GF + 3.4, 6.8);
+[-10.4, -9.0, -7.6, -6.2].forEach(x => treadmillAt(scene, x, GF, 9.2)); // facing the windows
+[-10.4, -9.2, -8.0, -6.8, -5.6].forEach(x => spinAt(scene, x, GF, 12.2));
+const rower = group(scene, -3.8, GF, 9.6);
+box(0.35, 0.14, 2.3, C.black, 0, 0.2, 0, rower); box(0.32, 0.08, 0.36, 0x40454c, 0, 0.36, -0.2, rower);
+const fw = cyl(0.25, 0.14, 0x40454c, 0, 0.42, 1.0, rower); fw.rotation.z = Math.PI / 2;
+box(2.2, 0.08, 0.6, C.black, -3.8, GF + 0.55, 12.6); for (const dx of [-1.05, 1.05]) box(0.06, 0.55, 0.6, C.black, -3.8 + dx, GF + 0.28, 12.6);
+for (let i = 0; i < 6; i++) { const d = cyl(0.09, 0.3, 0x2b2e33, -4.7 + i * 0.36, GF + 0.68, 12.6, scene, 10); d.rotation.x = Math.PI / 2; }
+banner('FITNESS', -7.6, GF + 3.4, 6.8);
+// Click & Collect: a counter and parcel lockers (online orders ready within two hours).
+const lockers = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.2), new THREE.MeshStandardMaterial({roughness: 0.45, metalness: 0.3, map: canvasTex(512, 280, (g, W, H) => {
+  g.fillStyle = '#d6dade'; g.fillRect(0, 0, W, H); g.strokeStyle = '#8f969e'; g.lineWidth = 4;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { g.strokeRect(6 + c * 72, 6 + r * 67, 68, 63); g.fillStyle = (r + c) % 3 ? '#3fb27f' : '#d9a03a'; g.fillRect(60 + c * 72, 14 + r * 67, 7, 7); }
+})}));
+box(0.6, 2.2, 4.0, mat(0xc4c9ce, 0.5, 0.3), -0.7, GF + 1.1, 10.2); lockers.position.set(-0.39, GF + 1.1, 10.2); lockers.rotation.y = Math.PI / 2; scene.add(lockers);
+box(0.8, 1.0, 2.6, BRAND, 2.2, GF + 0.5, 10.2); box(0.9, 0.06, 2.7, mat(C.white, 0.4), 2.2, GF + 1.03, 10.2);
+for (let k = 0; k < 4; k++) box(0.42, 0.3, 0.32, 0xc9b28a, 2.15, GF + 1.21, 9.3 + k * 0.55); // parcels waiting
+twoSided('CLICK & COLLECT', 2.6, 0.5, {bg: '#3643ba', size: 0.5}, 2.25, GF + 2.7, 10.2, Math.PI / 2, scene);
+for (const x of [4.6, 11.4]) { // Scan & Pay totems: no tills on Level 1
+  box(0.5, 1.9, 0.14, BRAND, x, GF + 0.95, 11.8);
+  for (const [dz, r] of [[0.08, 0], [-0.08, Math.PI]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1.62), new THREE.MeshBasicMaterial({map: panelTex(['SCAN', '& PAY'], ['Pay in the app,', 'anywhere', 'in store', '', 'No queue', 'on Level 1'])})); p.position.set(x, GF + 1.0, 11.8 + dz); p.rotation.y = r; scene.add(p); }
+}
+putSign('Scan & Pay  ·  Click & Collect  ·  No checkout queue on Level 1', 7.4, 0.7, {bg: '#3643ba', size: 0.34}, 8, GF + 4.1, 13.72, Math.PI);
+box(4.6, 0.02, 2.4, mat(0x3a3c40, 0.95), 8, GF + 0.085, 12.4, scene, false); // entrance mat
+// Cycling by the door: bikes in herringbone rows, more on the wall, helmets on shelves.
+for (const [r, z] of [[0, 8.2], [1, 11.2]]) {
+  box(8, 0.06, 0.3, C.steel, 16.75, GF + 0.1, z, scene, false);
+  for (let i = 0; i < 6; i++) bike(scene, BIKES[(i + r * 3) % 8], 13.6 + i * 1.25, GF + 0.05, z, Math.PI / 2 + 0.55);
+}
+for (const [i, z] of [7.4, 9.2, 11.0, 12.8].entries()) bike(scene, BIKES[(i + 5) % 8], 21.3, GF + 2.5, z, -Math.PI / 2);
+for (const y of [1.1, 1.6]) box(0.42, 0.05, 6.2, mat(C.white, 0.5), 21.5, GF + y, 1.8);
+for (let i = 0; i < 16; i++) ball(0.15, pick([0xd23c3c, 0x3643ba, 0xffffff, 0x1c1d20, 0xf2a93b]), 21.5, GF + 1.25 + Math.floor(i / 8) * 0.5, -0.9 + (i % 8) * 0.75);
+banner('CYCLING', 16.8, GF + 3.4, 6.4);
+
+// ---- Level 1, middle: the running aisle, with a running test track and the 3D foot scanner
+box(28, 0.014, 1.9, mat(0xb4472f, 0.9), -6, GF + 0.082, 2.6, scene, false);
+for (const z of [1.68, 2.6, 3.52]) box(28, 0.004, 0.05, 0xf4f4f0, -6, GF + 0.091, z, scene, false);
+for (const x of [-19.6, 7.6]) box(0.08, 0.004, 1.9, 0xf4f4f0, x, GF + 0.091, 2.6, scene, false);
+banner('RUNNING  ·  TEST TRACK', -6, GF + 3.4, 2.6, 0, scene, 4.2);
+slatwall(scene, -21.7, GF + 1.7, 0.8, 7.6, 2.6, Math.PI / 2, SHOE, 6, [0.32, 0.13, 0.3]);
+box(4.2, 0.85, 1.1, mat(0x2b2e33, 0.7), -17, GF + 0.43, -0.6);
+for (const dz of [-0.25, 0.25]) for (let u = -1.8; u <= 1.8; u += 0.45) prod(scene, -17 + u, GF + 0.92, -0.6 + dz, 0.3, 0.13, 0.32, pick(SHOE));
+box(0.9, 0.12, 0.7, mat(0x2b2e33, 0.4, 0.3), -13.5, GF + 0.06, 0.4);
+box(0.8, 0.012, 0.6, glow(0x6fd6ff, 1.4), -13.5, GF + 0.125, 0.4, scene, false);
+for (const dx of [-0.13, 0.13]) box(0.11, 0.006, 0.28, glow(0xffffff, 2.2), -13.5 + dx, GF + 0.133, 0.4, scene, false); // footprints
+cyl(0.04, 1.4, C.black, -14.1, GF + 0.7, 0.15);
+const scanScreen = box(0.5, 0.36, 0.04, screenGlow(0x2fa7ff), -14.1, GF + 1.5, 0.2); scanScreen.rotation.y = 0.5;
+putSign('3D FOOT SCANNER · size and gait', 1.5, 0.28, {bg: '#3643ba', size: 0.42}, -14.08, GF + 1.88, 0.24, 0.5);
+// An RFID robot patrols the aisle, flagging stock that needs replenishing.
+const robot = group(scene, -6, GF, -2.5);
+cyl(0.32, 0.22, BRAND, 0, 0.12, 0, robot, 24);
+place(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.7, 20), mat(0xf2f2ee, 0.35)), 0, 1.08, 0, robot);
+box(0.33, 1.1, 0.05, mat(0x1c1d20, 0.25), 0, 1.2, 0, robot);
+const robotLed = ball(0.05, glow(0x5cc8ff, 3), 0, 2.0, 0, robot);
+
+// ---- Level 1, back: sport aisles running across the store, with digital labels; the Innovation Wall
+const GF_AISLES = [
+  [-5, [['Running', 'Apparel'], ['Women', 'Apparel'], ['Men', 'Apparel']]],
+  [-8.5, [['Football', 'Team sports'], ['Basketball', 'Team sports'], ['Racket sports', 'Badminton · Tennis']]],
+  [-12, [['Kids', 'Apparel'], ['Bags', 'Accessories'], ['Swimming', 'Water sports']]]
+];
+GF_AISLES.forEach(([z, labels]) => [[-15, 8], [-4, 8], [7, 8]].forEach(([x, len], i) => gondolaX(scene, x, z, len, GF, labels[i], i === 1 && z === -8.5 ? SHOE : WEAR)));
+box(0.2, 2.8, 7.4, mat(0xf4f4f1, 0.6), -21.62, GF + 1.9, -8.2);
+for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+  const z = -11.2 + c * 1.5, y = GF + 0.95 + r * 0.85;
+  box(0.04, 0.62, 1.15, glow(0xfdfbf3, 0.9), -21.5, y, z, scene, false);
+  if (r === 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(c % 2 ? 0x3aa0e0 : 0xf2c230, 0.4)); m.rotation.z = -Math.PI / 2; place(m, -21.45, y, z, scene); cyl(0.025, 0.4, 0x1c1d20, -21.4, y + 0.2, z + 0.12); } // Easybreath masks
+  else if (r === 2) { box(0.05, 0.16, 0.8, 0xf4f4f0, -21.42, y - 0.12, z); box(0.05, 0.02, 0.8, 0x1c1d20, -21.42, y - 0.03, z); } // Rollnet nets
+  else prod(scene, -21.4, y - 0.15, z, 0.2, 0.25, 0.3, pick(WEAR));
+}
+putSign('INNOVATION WALL', 3.4, 0.55, {bg: '#1c1d20', size: 0.5}, -21.48, GF + 3.55, -8.2, Math.PI / 2);
+
+// ---- Level 2, front: strength fitness (left), community space (centre), RFID checkout (right)
+box(13, 0.02, 4.6, mat(0x1f2023, 0.95), -13.5, FFY + 0.075, 10.8, upper, false); // rubber gym floor
+for (const x of [-18, -15.5]) { box(0.4, 0.45, 1.3, C.black, x, FFY + 0.25, 10.6, upper); box(0.06, 1.1, 0.06, C.black, x, FFY + 0.6, 11.4, upper); }
+for (const dx of [-0.6, 0.6]) for (const dz of [-0.6, 0.6]) box(0.08, 2.2, 0.08, C.black, -12 + dx, FFY + 1.1, 11.6 + dz, upper);
+const bar = cyl(0.025, 1.9, 0x9aa1a8, -12, FFY + 1.4, 11.6, upper, 10); bar.rotation.z = Math.PI / 2;
+for (const dx of [-0.82, 0.82]) { const p = cyl(0.22, 0.06, 0x1c1d20, -12 + dx, FFY + 1.4, 11.6, upper, 20); p.rotation.z = Math.PI / 2; }
+for (const y of [0.4, 0.85]) box(2.4, 0.06, 0.5, C.black, -8.5, FFY + y, 12.6, upper);
+for (let i = 0; i < 10; i++) ball(0.13, pick([0x1c1d20, 0x3643ba, 0xd23c3c]), -9.5 + (i % 5) * 0.48, FFY + 0.56 + Math.floor(i / 5) * 0.45, 12.6, upper);
+banner('FITNESS · STRENGTH', -13.5, FFY + 3.3, 8.2, 0, upper, 3.8);
+box(11, 0.03, 4.6, mat(C.oak, 0.5), 1.8, FFY + 0.075, 10.9, upper, false); // community space floor
+for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) box(0.62, 0.012, 1.75, YOGA[(i + j) % YOGA.length], -2.2 + i * 2, FFY + 0.095, 9.8 + j * 2.1, upper, false);
+box(2.6, 1.5, 0.08, screenGlow(0x3f7fe0), 1.8, FFY + 1.8, 13.2, upper); cyl(0.05, 1.1, C.black, 1.8, FFY + 0.55, 13.25, upper);
+banner('COMMUNITY SPACE · free sport sessions', 1.8, FFY + 3.05, 12.9, 0, upper, 5);
+[14.6, 16.6, 18.6, 20.6].forEach(x => { // RFID self-checkout: every tag in the bin is read at once
+  box(1.6, 1.0, 0.7, BRAND, x, FFY + 0.5, 11.2, upper); box(1.65, 0.08, 0.8, C.black, x, FFY + 1.04, 11.2, upper);
+  box(0.55, 0.28, 0.45, mat(0x2a2b2f, 0.6), x - 0.3, FFY + 1.22, 11.2, upper); box(0.57, 0.025, 0.47, rfidGlow, x - 0.3, FFY + 1.37, 11.2, upper, false);
+  cyl(0.035, 1.0, C.black, x + 0.5, FFY + 1.55, 11.4, upper); box(0.55, 0.4, 0.05, screenGlow(0x3b78ff), x + 0.5, FFY + 2.1, 11.36, upper);
+  putSign('RFID Self Checkout', 1.4, 0.3, {bg: null, size: 0.42}, x, FFY + 0.5, 10.84, Math.PI, upper);
+});
+banner('CHECKOUT · RFID', 17.6, FFY + 3.3, 9.4, 0, upper);
+
+// ---- Level 2, middle: VR camping beside real tents; a basketball test zone
+domeTent(upper, -3.5, 1.4, 1.3, 0x3c7f5a); domeTent(upper, 0.2, 1.8, 1.05, 0x222326); domeTent(upper, 3.7, 1.2, 1.15, 0x8fa39a);
+for (const x of [7.2, 9.4]) {
+  cyl(0.85, 0.05, glow(0x6fd6ff, 0.9), x, FFY + 0.08, 2.4, upper, 32, false);
+  box(0.5, 1.0, 0.4, BRAND, x, FFY + 0.5, 1.4, upper);
+  place(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.12, 0.14, 2, 0.04), mat(0x1c1d20, 0.4)), x, FFY + 1.08, 1.4, upper);
+  cyl(0.035, 0.9, C.black, x, FFY + 1.4, 1.25, upper); box(0.9, 0.55, 0.05, screenGlow(0x3fb27f), x, FFY + 2.05, 1.25, upper);
+}
+banner('VR CAMPING · try tents by day or night', 3, FFY + 3.3, 4.6, 0, upper, 5.2);
+box(9, 0.02, 10.6, mat(0xc89b62, 0.45), 17.1, FFY + 0.075, -2.6, upper, false); // court
+for (const [w, d, x, z] of [[9, 0.06, 17.1, 2.67], [9, 0.06, 17.1, -7.87], [0.06, 10.6, 12.63, -2.6], [2.8, 0.06, 20.2, -4.3], [2.8, 0.06, 20.2, -0.9], [0.06, 3.4, 18.8, -2.6]])
+  box(w, 0.006, d, 0xf4f4f0, x, FFY + 0.088, z, upper, false);
+box(0.06, 1.15, 1.8, 0xf4f4f0, 21.7, FFY + 3.0, -2.6, upper);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 8, 24), mat(0xe2551d, 0.5, 0.4)); rim.rotation.x = Math.PI / 2; place(rim, 21.4, FFY + 2.6, -2.6, upper, false);
+box(1.4, 0.5, 0.5, C.black, 13.4, FFY + 0.25, -7.2, upper);
+for (let i = 0; i < 6; i++) ball(0.12, 0xe2551d, 12.95 + (i % 3) * 0.45, FFY + 0.62 + Math.floor(i / 3) * 0.24, -7.2, upper);
+banner('TEST ZONE · basketball', 17.1, FFY + 3.3, 3.2, 0, upper);
+
+// ---- Level 2, back: camping, outdoor and water-sport aisles with digital labels
+const FF_AISLES = [
+  [-5.5, [['Camping', 'Tents'], ['Hiking', 'Backpacks'], ['Outdoor', 'Apparel']]],
+  [-9, [['Water sports', 'Kayak · SUP'], ['Fishing', 'Outdoor'], ['Climbing', 'Outdoor']]],
+  [-12.3, [['Skating', 'Urban sports'], ['Golf', 'Accessories'], ['Horse riding', 'Equestrian']]]
+];
+FF_AISLES.forEach(([z, labels]) => [[-15, 8], [-4, 8], [6.5, 7]].forEach(([x, len], i) => gondolaX(upper, x, z, len, FFY, labels[i], WEAR)));
+end(mk);
+
+buildProducts();
+
+// ---------- people ----------
+const SHIRTS = [0xf2f0ea, 0x1c1d20, 0x26355a, 0x8a8d92, 0x7a2a35, 0x5b6340, 0xc9a24a, 0x8fb3d9, 0xd9a3b0, 0xcbbfa8, 0xb8452f];
+// Shoppers walk the front walkway and turn down aisles, so nobody walks through a fixture.
+const LANES = {
+  gf: {hub: 4.6, y: GF, parent: scene, lanes: [[-11, 9.5, 3.8, 5.4], [-1.6, -0.9, -8, 2.6], [1.9, 2.6, -8, 2.6], [5.4, 6.1, -8, 2.6], [9, 9.8, -9, 2.6], [-8.6, -6.8, -10, 0.8], [-16.2, -15.3, -11, 1], [-12.7, -11.8, -11, 1], [-20.5, -19.3, -11, 1]]},
+  ff: {hub: 7.0, y: FFY, parent: upper, lanes: [[-20, 18, 6.2, 7.8], [-7.6, -6.2, -10, 6], [0.5, 1.0, -7, 2], [4.0, 4.5, -7, 2], [8, 19, -7, 2.5], [-20.6, -19.8, -9, 6]]}
+};
+// Orchard has its own plan: aisles run across the store, so a lane may name a cross-aisle column
+// (fifth value) that shoppers walk down to reach it, and back up to leave it.
+const LANES_IN = {gf: {hub: 4.6, lanes: LANES.gf.lanes}, ff: {hub: 7.0, lanes: LANES.ff.lanes}};
+const LANES_SG = {
+  gf: {hub: 4.8, lanes: [[-20, 12, 4.3, 5.3], [-19.5, -3, 6.0, 6.6], [5, 11, 6.2, 12.6], [12.5, 19.5, 5.6, 6.2], [3.0, 3.8, 9.2, 11.2], [-19, 7, 0.4, 3.6],
+    [-18.5, -11.5, -7.1, -6.4, -9.5], [-18.5, -11.5, -10.6, -9.9, -9.5], [-7.5, -0.5, -7.1, -6.4, -9.5], [-7.5, -0.5, -10.6, -9.9, 1.5], [3.5, 10.5, -7.1, -6.4, 1.5], [3.5, 10.5, -10.6, -9.9, 12.2]]},
+  ff: {hub: 6.6, lanes: [[-20, 20, 6.1, 7.1], [-19, -8, 7.8, 8.2], [-4, 7, 8.4, 12.6], [14, 20.5, 7.6, 10.2], [-6, 10, 3.8, 5.2], [12.8, 21, -7.5, 2.4],
+    [-18.5, -11.5, -7.6, -6.9, -9.5], [-18.5, -11.5, -11.0, -10.3, -9.5], [-7.5, -0.5, -7.6, -6.9, -9.5], [-7.5, -0.5, -11.0, -10.3, -9.5], [3.5, 9.5, -7.6, -6.9, 11.4], [3.5, 9.5, -11.0, -10.3, 11.4]]}
+};
+const inLane = L => new THREE.Vector3(rand(L[0], L[1]), 0, rand(L[2], L[3]));
+const walkers = [];
+function addWalker(floor, shirt, opts = {}) {
+  const F = LANES[floor], g = person(shirt, {...opts, parent: F.parent});
+  const L = pick(F.lanes), p = inLane(L); g.position.set(p.x, F.y, p.z);
+  const w = {g, F, path: [], speed: rand(0.7, 1.15), k: walkers.length, via: L[4], ...opts};
+  walkers.push(w); return w;
+}
+function plan(w) {
+  const L = pick(w.F.lanes), t = inLane(L), hub = w.F.hub + (w.off ??= rand(-0.75, 0.75)), here = w.g.position, V = (x, z) => new THREE.Vector3(x, 0, z);
+  const path = w.via !== undefined ? [V(w.via, here.z), V(w.via, hub)] : [V(here.x, hub)];
+  if (L[4] !== undefined) path.push(V(L[4], hub), V(L[4], t.z)); else path.push(V(t.x, hub));
+  path.push(t); w.via = L[4]; w.path = path;
+}
+for (let i = 0; i < 28; i++) addWalker('gf', SHIRTS[i % SHIRTS.length], {shopper: true, rank: i, child: i % 7 === 3});
+for (let i = 0; i < 10; i++) addWalker('ff', SHIRTS[(i + 3) % SHIRTS.length], {shopper: true, rank: i});
+walkers.forEach(w => w.g.scale.setScalar(0.001));
+// staff in blue vests: at their posts on the quiet visit, moving around helping on the busy one
+const staff = [];
+for (const [floor, x, z] of [['gf', -9.6, 9.9], ['gf', -7.1, 9.9], ['gf', 16.5, 10.2], ['gf', 2.2, -1.5], ['gf', -12.2, -4], ['ff', -10, -1], ['ff', 16, 0]]) {
+  const F = LANES[floor], g = person(0xffffff, {vest: true, parent: F.parent});
+  g.position.set(x, F.y, z); staff.push({g, F, home: new THREE.Vector3(x, 0, z), path: [], speed: 0.8, k: staff.length, staffer: true});
+}
+staff.slice(0, 2).forEach(s => { s.g.rotation.y = Math.PI; });
+// the billing queue (busy) and the single customer at checkout (quiet)
+const queue = [];
+for (let k = 0; k < 10; k++) {
+  const g = person(SHIRTS[(k + 5) % SHIRTS.length], {still: true});
+  g.position.set(-9.6 + (k % 5) * 2.5 + rand(-0.2, 0.2), GF, 7.9 - Math.floor(k / 5) * 1.0); g.rotation.y = rand(-0.3, 0.3); g.scale.setScalar(0.001); queue.push(g);
+}
+const lone = person(0xffb547, {still: true}); lone.position.set(-9.6, GF, 8.0);
+// Each store has its own staff posts, aisles and single customer at the counter.
+const STAFF_HOME = {
+  in: staff.map(s => [s.home.x, s.home.z]),
+  sg: [[1.2, 10.2], [15.6, 9.7], [-8.3, 6.6], [-13.4, 1.4], [-9.5, -1.6], [-13, 8.1], [17.6, 12.2]]
+};
+function layoutPeople(c) {
+  const src = c === 'sg' ? LANES_SG : LANES_IN;
+  for (const f of ['gf', 'ff']) { LANES[f].hub = src[f].hub; LANES[f].lanes = src[f].lanes; }
+  walkers.forEach(w => { const L = pick(w.F.lanes), p = inLane(L); w.g.position.x = p.x; w.g.position.z = p.z; w.path = []; w.via = L[4]; w.wait = 0; });
+  staff.forEach((s, i) => { const [x, z] = STAFF_HOME[c][i]; s.home.set(x, 0, z); s.g.position.x = x; s.g.position.z = z; s.path = []; s.via = undefined; s.wait = 0; });
+  if (c === 'sg') { lone.position.set(3.4, GF, 10.2); lone.rotation.y = -Math.PI / 2; } else { lone.position.set(-9.6, GF, 8.0); lone.rotation.y = 0; }
+}
+// pedestrians on the pavement
+const peds = [];
+for (let k = 0; k < 16; k++) {
+  const g = person(SHIRTS[(k + 2) % SHIRTS.length], {shadow: true}); const dir = k % 2 ? 1 : -1;
+  g.position.set(rand(-140, 140), 0.24, dir > 0 ? 19.2 : 20.8); g.rotation.y = dir * Math.PI / 2;
+  const speed = rand(1.0, 1.45); if (g.userData.anim) g.userData.anim.speed = speed;
+  peds.push({g, dir, speed});
+}
+// traffic on Veera Desai Road: autos, kaali-peeli taxis and cars
+function vehicle(kind, color) {
+  const g = new THREE.Group();
+  if (kind === 'auto') {
+    box(2.4, 0.85, 1.4, 0x1f7a3a, 0, 0.72, 0, g); box(2.0, 0.75, 1.36, 0xf2c230, -0.1, 1.5, 0, g);
+    for (const [x, z] of [[-0.8, 0.55], [-0.8, -0.55], [0.95, 0]]) { const w = cyl(0.27, 0.2, 0x111111, x, 0.28, z, g); w.rotation.x = Math.PI / 2; }
+  } else if (kind === 'bus') { // a double-decker, common on Orchard Road
+    box(11, 3.9, 2.5, 0xf1f1ec, 0, 2.3, 0, g);
+    for (const y of [1.95, 3.45]) box(10.4, 0.85, 2.52, mat(0x22323d, 0.12, 0.5), 0.2, y, 0, g, false);
+    box(11.02, 0.18, 2.52, color, 0, 0.95, 0, g, false);
+    for (const x of [-3.6, 3.4]) for (const z of [-1.15, 1.15]) { const w = cyl(0.5, 0.3, 0x111111, x, 0.5, z, g); w.rotation.x = Math.PI / 2; }
+  } else {
+    const taxi = kind === 'taxi', cab = kind === 'cab';
+    box(4.0, 0.85, 1.8, taxi ? 0x111111 : cab ? 0x1e63c4 : color, 0, 0.72, 0, g);
+    box(2.2, 0.68, 1.65, taxi ? 0xf2c230 : cab ? 0x1e63c4 : 0xdfe7ec, -0.2, 1.4, 0, g); box(2.1, 0.5, 1.7, glass, -0.2, 1.4, 0, g, false);
+    if (cab) box(0.5, 0.18, 0.3, 0xf4f4f0, -0.2, 1.83, 0, g);
+    for (const x of [-1.3, 1.3]) for (const z of [-0.9, 0.9]) { const w = cyl(0.34, 0.24, 0x111111, x, 0.34, z, g); w.rotation.x = Math.PI / 2; }
+  }
+  scene.add(g); return g;
+}
+const drive = list => list.map(([kind, color], k) => { const g = vehicle(kind, color), dir = k % 2 ? 1 : -1; g.position.set(rand(-170, 170), 0.04, dir > 0 ? 25.5 : 32.5); g.rotation.y = dir > 0 ? 0 : Math.PI; return {g, dir, speed: rand(6, 11)}; });
+mk = begin('in');
+const traffic = drive([['auto'], ['car', 0xc8102e], ['taxi'], ['auto'], ['car', 0xf3f5f0], ['auto'], ['car', 0x2563eb], ['taxi'], ['car', 0x6b7280], ['auto'], ['car', 0xf3f5f0], ['auto']]);
+end(mk);
+mk = begin('sg'); // Orchard Road: cars, blue cabs and double-decker buses
+traffic.push(...drive([['car', 0xf3f5f0], ['bus', 0x7b2f8e], ['cab'], ['car', 0x1c1d20], ['car', 0x9aa4b1], ['cab'], ['bus', 0xc8102e], ['car', 0xf3f5f0], ['cab'], ['car', 0x2b3a67]]));
+end(mk);
+
+// ---------- shots ----------
+const SOURCES = {
+  in: 'Sources: our visit photos (21 Oct & 29 Nov 2026); Google Maps listing and visitor photos, Decathlon Sports – Andheri West. Floor plan estimated, not to scale.',
+  sg: 'Sources: Frasers Property (2020); Cheekiemonkies (2020); Van (2020); Decathlon Singapore. Not visited: facade and floor plan are illustrative.'
+};
+const SHOTS_SG = [
+  {kicker: 'Comparable store · Singapore', title: 'Decathlon Orchard, The Centrepoint', body: 'Like Andheri, a two-floor Decathlon inside a mall: about 3,200 m² over Levels 1 and 2 on Orchard Road, opened on 12 September 2020. We did not visit; the layout inside is drawn from 2020 launch coverage.', pos: [-36, 13, 50], look: [3, 9, 10], fov: 46},
+  {kicker: 'Services · Level 1 entrance', title: 'No checkout queue on Level 1', body: 'Level 1 has no tills. Shoppers scan QR codes or RFID labels and pay in the Decathlon app anywhere in the store, and online orders wait at the Click & Collect counter, ready within two hours.', pos: [-3, 2.8, 4.6], look: [12, 1.2, 11], fov: 64},
+  {kicker: 'Organising · Front of store', title: 'Cycling, yoga and fitness up front', body: 'Decathlon put its most popular sports at the front of both levels: yoga mats laid out to try, treadmills and spin bikes facing the windows, and bikes by the door.', pos: [1.5, 3.0, 4.2], look: [-14, 0.9, 10.5], fov: 64},
+  {kicker: 'Innovation · Running aisle', title: 'A running test track and a 3D foot scanner', body: 'Test zones run "from basketball hoops to running tracks" (Cheekiemonkies, 2020). In the running aisle, a scanner measures foot size and gait in 3D, a first for Decathlon in Singapore.', pos: [-6.5, 2.8, 5.8], look: [-15, 0.7, 0.6], fov: 56},
+  {kicker: 'Controlling · Stock', title: 'Digital labels and an RFID stock robot', body: 'Orchard was the first Decathlon in Singapore with fully digital shelf labels, so there are no paper price tags. An RFID robot patrols the aisles and flags stock that needs replenishing.', pos: [13.5, 2.7, -2.2], look: [-8, 1.0, -6.5], fov: 58},
+  {kicker: 'Innovation · Innovation Wall', title: 'An Innovation Wall of new products', body: 'A lit wall shows Decathlon designs such as the Easybreath snorkel mask and the Rollnet portable table-tennis net.', pos: [-10.6, 2.4, -6.75], look: [-21.6, 1.9, -7.9], fov: 56},
+  {kicker: 'Layout · Level 1 from above', title: 'A different plan from Andheri', body: 'Lift Level 2 away: popular sports across the front, a running track through the middle and long aisles across the back. Zones follow the launch coverage; exact positions are illustrative, as we found no floor plan.', pos: [6, 30, 30], look: [1, 0, 1], fov: 48, liftUpper: true},
+  {kicker: 'Innovation · Level 2', title: 'A basketball test zone', body: 'Upstairs, a court with a hoop lets customers try balls before buying, one of several test zones in the store.', pos: [11.5, FFY + 3.0, 5.8], look: [18.5, FFY + 1.4, -3.5], fov: 60},
+  {kicker: 'Innovation · Level 2', title: 'Camping in virtual reality', body: 'VR goggles put shoppers inside Decathlon tents in a day or night setting, beside real tents such as the dark Arpenaz Fresh & Black and the 2 Seconds pop-up.', pos: [-8.5, FFY + 2.6, 7.4], look: [4, FFY + 0.6, 1.5], fov: 58},
+  {kicker: 'Controlling · Level 2', title: 'RFID checkout, and space for free sessions', body: 'With no tills on Level 1, the model puts RFID self-checkouts upstairs, where every tag in a basket is read at once. Beside them, a community space was set aside for free sport sessions.', pos: [-4.5, FFY + 3.1, 5.2], look: [12, FFY + 0.9, 11.5], fov: 62},
+  {kicker: 'Comparison', title: 'What Andheri could borrow from Orchard', body: '1 · RFID or app checkout, to shorten the billing queue we saw on 29 Nov.  2 · Staffed test zones, kept clean.  3 · Digital labels and a foot scanner, so customers can serve themselves.', pos: [-52, 46, 62], look: [0, 4, 0], fov: 40, recap: true, liftLid: true}
+];
+const SHOTS_IN = [
+  {kicker: 'Store visits · Andheri West', title: 'Decathlon Andheri West, De Mall', body: 'Two floors on Veera Desai Road, behind a glazed blue sign in Hindi and English. We visited on Wednesday 21 October and Sunday 29 November 2026, at about 6 pm.', pos: [-36, 13, 50], look: [3, 7, 10], fov: 46},
+  {kicker: 'Accessibility · Entrance', title: 'Steps, a ramp and glass doors', body: 'A ramp runs beside the entrance steps, and inside there is a lift. On 29 Nov the entrance had balloons, which we judged ordinary rather than festive. Switch visits to compare.', pos: [17, 4.2, 36], look: [4, 3.4, 14], fov: 46, crowd: true},
+  {kicker: 'Change and innovation · Services', title: 'Bikes, baskets and 2-hour delivery at the door', body: 'Just inside, signs promise "2 Hour Quick Delivery" and "Earn Points for Every Move", beside the bike display and a stack of blue baskets. On 29 Nov staff were helping customers at the bikes.', pos: [2.5, 2.3, 11.6], look: [21, 1.5, 7.8], fov: 64},
+  {kicker: 'Organising · Zones', title: 'Aisles labelled by sport and customer group', body: 'White pegboard gondolas carry blue headers such as Fitness, Women and Apparels, a hanging "Billing Counter" sign points the way, and clothing sits in size baskets.', pos: [12.5, 2.4, 4.4], look: [-6, 2.2, 3.4], fov: 60},
+  {kicker: 'Organising · Footwear', title: 'Shoe walls under triangle lights', body: 'Footwear fills the walls and long gondolas under the exposed ceiling, with ducts, red sprinkler pipes and Decathlon\'s triangle lights. On 29 Nov families with children shopped here.', pos: [-5.4, 2.9, 2.8], look: [-17, 1.5, -9], fov: 62},
+  {kicker: 'Controlling · Checkout', title: '"Satisfied or Satisfied" at billing', body: 'Assisted and self-checkout counters stand against a deep-blue wall with "Satisfied or Satisfied", an exchange-and-returns screen, feedback QR codes and a ceiling camera near billing.', pos: [3.4, 2.7, 6.4], look: [-11.5, 1.9, 10.6], fov: 64},
+  {kicker: 'Two visits compared', title: 'The second visit was much busier', body: 'Lift the first floor away and switch visits: a quiet store with one customer checking out, or a crowd at billing with self and assisted checkout both in use.', pos: [6, 30, 30], look: [1, 0, 1], fov: 48, crowd: true, liftUpper: true},
+  {kicker: 'Controlling · Upstairs', title: 'The fitness floor, and its dusty equipment', body: 'Upstairs, exercise bikes and cross-trainers stand on a wooden platform beside dumbbells and yoga mats. On both visits the test equipment was dusty.', pos: [-3.2, FFY + 2.8, 6.4], look: [-15, FFY + 0.6, -6], fov: 60, dust: true},
+  {kicker: 'Ethics and CSR', title: 'A green "Second life" sign behind the exercise bikes', body: 'It hints at reuse, but the small text on it was unreadable, so customers may not know what it offers.', pos: [-15.2, FFY + 2.1, -2.2], look: [-15.4, FFY + 2.2, -9.4], fov: 52, glow: true, dust: true},
+  {kicker: 'Range we saw · 29 Nov', title: 'Cricket and carrom stood out', body: 'On the busier visit, cricket bats and balls, carrom boards and bikes stood out, and customers tried a carrom board on their own.', pos: [5.6, FFY + 2.9, 9.8], look: [16, FFY + 0.6, -1.5], fov: 60, carrom: true},
+  {kicker: 'Recommendations', title: 'Three changes at Andheri', body: '1 · Put staff where customers need them: at testing areas and, at busy times, at billing.  2 · Keep test equipment clean, starting upstairs.  3 · Make the "Second life" sign clearer.', pos: [-52, 46, 62], look: [0, 4, 0], fov: 40, recap: true, liftLid: true}
+];
+let SHOTS = SHOTS_IN;
+const pad = n => String(n).padStart(2, '0');
+let current = 0, busy = false, tween = null, carromPlay = 0, upLift = 0, lidLift = 0;
+const look = new THREE.Vector3();
+const ease = f => f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+function setCard(s, i) {
+  const card = $('#card'); card.classList.add('out');
+  setTimeout(() => {
+    $('#kicker').textContent = s.kicker; $('#title').textContent = s.title; $('#body').textContent = s.body;
+    $('#crowd').hidden = !s.crowd; card.classList.remove('out');
+  }, 260);
+  $('#count').textContent = `${pad(i + 1)} / ${pad(SHOTS.length)}`;
+  $('#progress i').style.width = `${(i + 1) / SHOTS.length * 100}%`;
+  $('#source').textContent = SOURCES[COUNTRY];
+  document.title = `${pad(i + 1)} ${s.title} · Decathlon ${COUNTRY === 'sg' ? 'Orchard' : 'Andheri West'}`;
+}
+function go(i, {cut = false, duration, from, write = true} = {}) {
+  i = Math.max(0, Math.min(SHOTS.length - 1, i));
+  const s = SHOTS[i]; current = i; setCard(s, i);
+  if (s.carrom) carromPlay = 0;
+  const to = {pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.look), fov: s.fov};
+  if (cut) { camera.position.copy(to.pos); look.copy(to.look); camera.fov = to.fov; camera.updateProjectionMatrix(); tween = null; }
+  else {
+    const start = from || {pos: camera.position.clone(), look: look.clone(), fov: camera.fov};
+    tween = {t0: performance.now(), dur: duration || Math.min(3400, 1400 + start.pos.distanceTo(to.pos) * 26), from: start, to};
+  }
+  if (write) history.replaceState(null, '', `#${COUNTRY === 'sg' ? 'sg' : 's'}${pad(i + 1)}`);
+}
+// Light: golden hour for our Mumbai visits (about 6 pm); an ordinary afternoon for Orchard Road.
+const LIGHT = {
+  in: {elev: 11, az: -68, sun: 0xffc68f, sunI: 2.6, fog: 0xe9c9a6, exp: 0.62, turb: 7, ray: 2.4, lamps: 1},
+  sg: {elev: 42, az: -35, sun: 0xfff2e2, sunI: 2.3, fog: 0xcddbe4, exp: 0.5, turb: 3.5, ray: 1.4, lamps: 0}
+};
+function setCountry(c, {move = true} = {}) {
+  COUNTRY = c; SHOTS = c === 'sg' ? SHOTS_SG : SHOTS_IN;
+  tagged.forEach(o => { o.visible = o.userData.country === c; });
+  if (c === 'sg') setBusy(false);
+  $('#inBtn').setAttribute('aria-pressed', String(c === 'in')); $('#sgBtn').setAttribute('aria-pressed', String(c === 'sg'));
+  $('#storeName').textContent = c === 'sg' ? 'ORCHARD, SINGAPORE' : 'ANDHERI WEST';
+  canvas.setAttribute('aria-label', `A 3D model of Decathlon ${c === 'sg' ? 'Orchard, Singapore' : 'Andheri West'}, toured shot by shot`);
+  const L = LIGHT[c], u = sky.material.uniforms;
+  sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - L.elev), THREE.MathUtils.degToRad(L.az));
+  u.sunPosition.value.copy(sunDir); u.turbidity.value = L.turb; u.rayleigh.value = L.ray;
+  sun.position.copy(sunDir).multiplyScalar(130); sun.color.set(L.sun); sun.intensity = L.sunI;
+  scene.fog.color.set(L.fog); renderer.toneMappingExposure = L.exp;
+  layoutPeople(c);
+  lampLights.forEach(l => { l.intensity = 30 * L.lamps; }); lampGlow.emissiveIntensity = L.lamps ? 6 : 0.15;
+  dustFilm.visible = c === 'in';
+  if (move) flyover();
+}
+$('#inBtn').onclick = () => { if (COUNTRY !== 'in') setCountry('in'); };
+$('#sgBtn').onclick = () => { if (COUNTRY !== 'sg') setCountry('sg'); };
+function flyover() { go(0, {duration: 5600, from: {pos: new THREE.Vector3(80, 95, 140), look: new THREE.Vector3(0, 0, 0), fov: 50}}); }
+function setBusy(value) {
+  busy = value;
+  $('#quiet').setAttribute('aria-pressed', String(!busy)); $('#busy').setAttribute('aria-pressed', String(busy));
+  $('#crowdNote').textContent = busy ? 'Crowd at billing · balloons at the door · staff helping' : 'One customer at checkout · music playing · no decor';
+}
+$('#quiet').onclick = () => setBusy(false);
+$('#busy').onclick = () => setBusy(true);
+$('#prev').onclick = () => go(current - 1);
+$('#next').onclick = () => go(current + 1);
+$('#replay').onclick = flyover;
+$('#helpButton').onclick = () => { $('#help').hidden = false; };
+$('#closeHelp').onclick = () => { $('#help').hidden = true; };
+addEventListener('keydown', e => {
+  if (EMBED && WALK && (e.key === '~' || (e.shiftKey && e.code === 'Backquote') || (e.key === 'Escape' && $('#help').hidden))) { e.preventDefault(); parent.exitStoreWalk?.(); return; }
+  if ((EMBED && !WALK) || e.altKey || e.ctrlKey || e.metaKey) return; // on the runway the deck owns the keys
+  const k = e.key.toLowerCase();
+  if (k === 'escape') $('#help').hidden = true;
+  if (['arrowright', ' ', 'pagedown', 'enter'].includes(k)) { e.preventDefault(); go(current + 1); }
+  if (['arrowleft', 'pageup', 'backspace'].includes(k)) { e.preventDefault(); go(current - 1); }
+  if (k === 'home') go(0);
+  if (k === 'end') go(SHOTS.length - 1);
+  if (k === 'r') flyover();
+  if (k === 'v' && COUNTRY === 'in') setBusy(!busy);
+  if (k === 'c') setCountry(COUNTRY === 'in' ? 'sg' : 'in');
+  if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+});
+let touch = null;
+canvas.addEventListener('touchstart', e => { touch = e.changedTouches[0]; }, {passive: true});
+canvas.addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 46 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+  touch = null;
+}, {passive: true});
+function hashShot() { // #s04 = India shot 4, #sg04 = Singapore shot 4
+  const m = /^#(sg|s)(\d{1,2})$/i.exec(location.hash); if (!m) return null;
+  const c = m[1].toLowerCase() === 'sg' ? 'sg' : 'in', n = (c === 'sg' ? SHOTS_SG : SHOTS_IN).length;
+  return {c, i: Math.max(0, Math.min(n - 1, +m[2] - 1))};
+}
+addEventListener('hashchange', () => {
+  const h = hashShot(); if (!h) return;
+  if (h.c !== COUNTRY) setCountry(h.c, {move: false}); else if (h.i === current) return;
+  go(h.i, {write: false});
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; frameView(); camera.updateProjectionMatrix();
+  renderer.setPixelRatio(prCap()); renderer.setSize(innerWidth, innerHeight);
+  composer.setPixelRatio(prCap()); composer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- embed mode: the Expo deck's scroll position drives the camera ----------
+// One stop per deck slide. pos/look/fov come from SHOTS_IN; `shot` picks that shot's effects
+// (floor lift, dust, glow, carrom), and extra keys override them for this slide.
+const SI = SHOTS_IN, stop = (i, extra = {}) => ({...SI[i], shot: i, ...extra});
+// zone: where the camera is (air above the building, out on the street, gf ground floor, ff first floor)
+const ROUTE = [
+  {...SI[0], shot: 0, pos: [80, 95, 140], look: [0, 0, 0], fov: 50, zone: 'air'},  // 0 Cover: the arrival aerial
+  stop(0, {zone: 'out'}),                  // 1 Overview: De Mall exterior
+  stop(1, {zone: 'out'}),                  // 2 Forces: the entrance
+  stop(10, {zone: 'air'}),                 // 3 Strategy: whole store from above, roof lifted
+  stop(3, {zone: 'gf'}),                   // 4 Organising: aisles labelled by sport
+  stop(5, {zone: 'gf'}),                   // 5 Culture: "Satisfied or Satisfied" checkout
+  stop(2, {zone: 'gf'}),                   // 6 Innovation: bikes and 2-hour delivery at the door
+  stop(6, {zone: 'air', busy: true}),      // 7 Two visits: overhead, the crowd arrives as the slide settles
+  stop(9, {zone: 'ff', busy: true}),       // 8 Assortment: cricket and carrom upstairs
+  stop(4, {zone: 'gf'}),                   // 9 Formats: footwear walls and layout
+  stop(7, {zone: 'ff', glow: true}),       // 10 Next moves: dusty fitness floor and the Second life sign
+  stop(10, {zone: 'air'})                  // 11 Ready to play?: slow aerial orbit
+];
+// A leg between levels inside the building would pass through the roof or the floor slab, so the
+// upper floor lifts away while the camera travels (the same lift the overhead shots use).
+const INSIDE = new Set(['gf', 'ff']);
+const crossesLevels = (A, B) => A.zone !== B.zone && (INSIDE.has(A.zone) || INSIDE.has(B.zone)) && !(A.zone === 'out' || B.zone === 'out');
+// Lift each stop's subject into the band above the slide in focus (the runway covers the middle).
+const VIEW_Y = 0.2;
+let viewW = 1; // 1 = framed for the runway, 0 = plain walkthrough framing; eased so switching never jumps
+function frameView() {
+  if (!EMBED) return;
+  if (viewW < 0.001) camera.clearViewOffset();
+  else camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * VIEW_Y * viewW, innerWidth, innerHeight);
+}
+frameView();
+const ePos = new THREE.Vector3(), eLook = new THREE.Vector3(), eTmp = new THREE.Vector3();
+const smooth = x => x * x * (3 - 2 * x);
+function orbitPos(st, t, w) { // the recap shots circle slowly once the camera has arrived
+  if (!SI[st.shot].recap) return st.pos;
+  const r = Math.hypot(st.pos[0], st.pos[2]), a = Math.atan2(st.pos[2], st.pos[0]) + Math.sin(t * 0.12) * 0.3 * w;
+  return [Math.cos(a) * r, st.pos[1], Math.sin(a) * r];
+}
+function embedPose(t) {
+  const st = (() => { try { return parent.deckState; } catch { return null; } })() || {cur: 0, mx: .5, my: .5};
+  const f = Math.max(0, Math.min(ROUTE.length - 1, st.cur)), k = Math.min(ROUTE.length - 2, Math.floor(f)), a = f - k, e = smooth(a);
+  const A = ROUTE[k], B = ROUTE[k + 1];
+  ePos.fromArray(orbitPos(A, t, 1 - a)).lerp(eTmp.fromArray(orbitPos(B, t, a)), e);
+  eLook.fromArray(A.look).lerp(eTmp.fromArray(B.look), e);
+  // a little mouse parallax, scaled to how far the camera is from what it looks at
+  const d = ePos.distanceTo(eLook), right = eTmp.subVectors(eLook, ePos).cross(camera.up).normalize();
+  ePos.addScaledVector(right, (st.mx - .5) * d * 0.05); ePos.y += (st.my - .5) * d * 0.03;
+  camera.position.copy(ePos); look.copy(eLook);
+  const fov = A.fov + (B.fov - A.fov) * e;
+  if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  // just back from the walkthrough: glide from where the visitor left the camera to the runway pose
+  if (back) {
+    const w = smooth(Math.min(1, (performance.now() - back.t0) / 1400));
+    camera.position.lerpVectors(back.pos, ePos, w); look.lerpVectors(back.look, eLook, w);
+    camera.fov = back.fov + (fov - back.fov) * w; camera.updateProjectionMatrix();
+    if (w >= 1) back = null;
+  }
+  const near = ROUTE[Math.round(f)], settled = 1 - Math.abs(f - Math.round(f)) * 2;
+  const wantBusy = !!near.busy && settled > 0.4;
+  if (wantBusy !== busy) setBusy(wantBusy);
+  current = near.shot;
+  if (crossesLevels(A, B) && a > 0.04 && a < 0.96) return {...near, liftUpper: true};
+  return near;
+}
+// What the deck reads: readiness, and where a 3D point lands on screen (for its pins).
+const projV = new THREE.Vector3();
+let back = null;
+window.storeAPI = {
+  ready: false,
+  stops: ROUTE.map(r => r.look),
+  // Shift + ~ in the deck: step off the runway into the full walkthrough at the matching shot, and back
+  walk(on) {
+    if (!EMBED || on === WALK) return;
+    if (on) {
+      WALK = true; back = null; document.documentElement.classList.add('walk');
+      const st = parent.deckState || {cur: 0};
+      go(ROUTE[Math.round(Math.max(0, Math.min(ROUTE.length - 1, st.cur)))].shot); // flies from the runway pose
+    } else {
+      back = {pos: camera.position.clone(), look: look.clone(), fov: camera.fov, t0: performance.now()};
+      tween = null; WALK = false; document.documentElement.classList.remove('walk'); $('#help').hidden = true;
+      if (COUNTRY !== 'in') setCountry('in', {move: false}); // the runway route is Andheri's
+    }
+  },
+  project(x, y, z) {
+    projV.set(x, y, z).project(camera);
+    if (projV.z > 1 || projV.z < -1) return null;
+    return [(projV.x + 1) / 2 * innerWidth, (1 - projV.y) / 2 * innerHeight];
+  }
+};
+if (EMBED) { // a way back that doesn't need the keyboard
+  $('.actions').insertAdjacentHTML('afterbegin', '<button id="backDeck" class="pill" aria-label="Back to the deck (Shift + ~)">← Back to the deck</button>');
+  $('#backDeck').onclick = () => parent.exitStoreWalk?.();
+}
+
+// ---------- animation ----------
+const tmp = new THREE.Vector3();
+const dampAngle = (a, b, k, dt) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * (1 - Math.exp(-k * dt)); };
+function walk(w, dt, t) {
+  const A = w.g.userData.anim;
+  if (w.wait > 0) { // browsing a shelf, or a staff member standing at their post
+    w.wait -= dt; if (A) A.target = 0;
+    if (w.face !== undefined) w.g.rotation.y = dampAngle(w.g.rotation.y, w.face, 4, dt);
+    return;
+  }
+  if (!w.path.length) {
+    if (w.staffer && !busy) { const h = w.home; w.path = [new THREE.Vector3(h.x + rand(-0.8, 0.8), 0, h.z + rand(-0.6, 0.6))]; }
+    else plan(w);
+  }
+  const target = w.path[0], pos = w.g.position;
+  tmp.set(target.x - pos.x, 0, target.z - pos.z);
+  const d = tmp.length();
+  if (d < 0.12) {
+    w.path.shift();
+    if (!w.path.length) { w.wait = w.staffer ? rand(busy ? 1 : 4, busy ? 3 : 9) : rand(1.5, 6); w.face = w.staffer && w.home.z > 9 ? Math.PI : w.g.rotation.y + pick([-1, 1]) * Math.PI / 2; }
+    return;
+  }
+  tmp.multiplyScalar(Math.min(d, w.speed * dt) / d);
+  pos.x += tmp.x; pos.z += tmp.z;
+  w.g.rotation.y = dampAngle(w.g.rotation.y, Math.atan2(tmp.x, tmp.z), 7, dt);
+  if (A) { A.target = 1; A.speed = w.speed; } else pos.y = w.F.y + Math.abs(Math.sin(t * 7 + w.k)) * 0.04;
+}
+// Keep bodies apart: anyone closer than 0.65 m to another shopper on the same floor is nudged away.
+function separate(list, dt) {
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i]; if (!a.g.visible) continue;
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j]; if (!b.g.visible || a.F !== b.F) continue;
+      const dx = b.g.position.x - a.g.position.x, dz = b.g.position.z - a.g.position.z, d2 = dx * dx + dz * dz;
+      if (d2 > 0.42 || d2 < 1e-6) continue;
+      const d = Math.sqrt(d2), push = Math.min(0.65 - d, 1.5 * dt) / d / 2;
+      a.g.position.x -= dx * push; a.g.position.z -= dz * push; b.g.position.x += dx * push; b.g.position.z += dz * push;
+    }
+  }
+}
+function animatePeople(dt) {
+  for (const a of actors) {
+    let vis = a.g.visible; for (let p = a.g.parent; vis && p; p = p.parent) vis = p.visible;
+    if (!vis || a.g.scale.x < 0.02) continue;
+    a.g.getWorldPosition(tmp); if (tmp.distanceToSquared(camera.position) > 3600) continue; // too far to see the gait
+    a.move = THREE.MathUtils.damp(a.move, a.target, 5, dt);
+    a.walk.setEffectiveWeight(a.move); a.idle.setEffectiveWeight(1 - a.move);
+    a.walk.timeScale = a.speed / 1.25 * (1.72 / a.height);
+    a.mixer.update(dt);
+  }
+}
+let last = performance.now();
+function render(now) {
+  const rdt = Math.min(0.5, (now - last) / 1000), dt = Math.min(0.05, rdt); last = now; // rdt: real time, so slow frames can't leave a floor hanging
+  const t = now / 1000, s = EMBED && !WALK ? embedPose(t) : SHOTS[current];
+  if (EMBED) { const vw = WALK ? 0 : 1; if (Math.abs(vw - viewW) > 1e-4) { viewW += (vw - viewW) * (1 - Math.exp(-rdt * 3)); if (Math.abs(vw - viewW) < .002) viewW = vw; frameView(); } }
+  if (EMBED && !WALK) {
+    // pose already set from the deck's scroll position
+  } else if (tween) {
+    const f = Math.min(1, (now - tween.t0) / tween.dur), e = ease(f);
+    camera.position.lerpVectors(tween.from.pos, tween.to.pos, e);
+    look.lerpVectors(tween.from.look, tween.to.look, e);
+    camera.fov = THREE.MathUtils.lerp(tween.from.fov, tween.to.fov, e); camera.updateProjectionMatrix();
+    if (f === 1) tween = null;
+  } else if (s.recap) {
+    const r = Math.hypot(s.pos[0], s.pos[2]), a = Math.atan2(s.pos[2], s.pos[0]) + Math.sin(t * 0.12) * 0.3;
+    camera.position.set(Math.cos(a) * r, s.pos[1], Math.sin(a) * r);
+  } else {
+    camera.position.x += Math.sin(t * 0.35) * 0.002; camera.position.y += Math.cos(t * 0.42) * 0.0015;
+  }
+  camera.lookAt(look);
+  // lift the first floor / roof away on the overhead shots
+  upLift = THREE.MathUtils.damp(upLift, s.liftUpper ? 75 : 0, 3.6, rdt);
+  lidLift = THREE.MathUtils.damp(lidLift, s.liftUpper || s.liftLid ? 60 : 0, 3.6, rdt);
+  if (!s.liftUpper && upLift < 0.3) upLift = 0;
+  if (!(s.liftUpper || s.liftLid) && lidLift < 0.3) lidLift = 0;
+  if (upLift < 0.01) upLift = 0;
+  if (lidLift < 0.01) lidLift = 0;
+  upper.position.y = upLift; lid.position.y = upLift + lidLift;
+  // crowd: 21 Oct (quiet) vs 29 Nov (busy)
+  walkers.forEach(w => {
+    const n = COUNTRY === 'sg' ? (w.F === LANES.gf ? 12 : 5) : w.F === LANES.gf ? (busy ? 28 : 4) : (busy ? 10 : 3);
+    const want = n > w.rank ? 1 : 0.001;
+    w.g.scale.setScalar(HUM ? want : THREE.MathUtils.lerp(w.g.scale.x, want, 0.06)); w.g.visible = w.g.scale.x > 0.02;
+    walk(w, dt, t);
+  });
+  queue.forEach((g, k) => { g.scale.setScalar(HUM ? (busy ? 1 : 0.001) : THREE.MathUtils.lerp(g.scale.x, busy ? 1 : 0.001, 0.05 + k * 0.003)); g.visible = g.scale.x > 0.02; });
+  balloons.scale.setScalar(THREE.MathUtils.lerp(balloons.scale.x, busy ? 1 : 0.001, 0.05)); balloons.visible = COUNTRY === 'in' && balloons.scale.x > 0.02;
+  balloons.children.forEach((b, i) => { b.position.z = Math.sin(t * 1.5 + i) * 0.04 + (i % 2) * 0.1; });
+  staff.forEach(w => { w.speed = busy ? 1.0 : 0.35; if (busy && !w.wasBusy) w.path = []; w.wasBusy = busy; walk(w, dt, t); });
+  peds.forEach(p => { p.g.position.x += p.dir * p.speed * dt; if (Math.abs(p.g.position.x) > 150) p.g.position.x = -p.dir * 150; if (!HUM) p.g.position.y = 0.24 + Math.abs(Math.sin(t * 7 + p.speed * 9)) * 0.04; });
+  lone.visible = !busy; // on the busy visit the queue takes their place
+  separate(walkers.concat(staff), dt);
+  animatePeople(dt);
+  traffic.forEach(v => { v.g.position.x += v.dir * v.speed * dt; if (Math.abs(v.g.position.x) > 180) v.g.position.x = -v.dir * 180; });
+  // screens, CCTV, lift, triangle glow
+  screens.forEach((m, i) => { m.emissiveIntensity = 0.45 + 0.35 * Math.sin(t * 2 + i * 1.3); });
+  camLed.visible = Math.sin(t * 4) > 0; cctv.rotation.y = Math.sin(t * 0.6) * 0.6;
+  robot.position.x = -6 + Math.sin(t * 0.1) * 11; robot.rotation.y = Math.cos(t * 0.1) > 0 ? 0 : Math.PI; robotLed.visible = Math.sin(t * 5) > -0.3;
+  liftCar.position.y = GF + 1.25 + (Math.sin(t * 0.35) * 0.5 + 0.5) * (FFY - GF);
+  blueTri.children.forEach(b => { b.material.emissiveIntensity = 4.5 + Math.sin(t * 2) * 1.2; });
+  // dust thickens upstairs; the "Second life" sign pulses on its shot
+  dustMat.opacity = THREE.MathUtils.lerp(dustMat.opacity, s.dust ? 0.85 : 0.12, 0.04);
+  dustMat.size = THREE.MathUtils.lerp(dustMat.size, s.dust ? 0.11 : 0.06, 0.04);
+  dustFilm.opacity = THREE.MathUtils.lerp(dustFilm.opacity, s.dust ? 0.5 : 0.08, 0.04);
+  dust.position.y = Math.sin(t * 0.5) * 0.1;
+  secondGlow.material.opacity = s.glow ? 0.3 + 0.25 * Math.sin(t * 3) : THREE.MathUtils.lerp(secondGlow.material.opacity, 0, 0.1);
+  // a customer flicks the striker across the carrom board
+  if (s.carrom) carromPlay = Math.min(1, carromPlay + dt * 0.5);
+  striker.position.z = 5.3 - Math.min(1, carromPlay * 2) * 0.7;
+  const burst = Math.max(0, carromPlay - 0.5) * 2;
+  carromPieces.forEach((p, i) => { const a = i / 9 * Math.PI * 2; p.position.x = 11 + Math.cos(a) * (0.18 + burst * 0.6); p.position.z = 4.6 + Math.sin(a) * (0.18 + burst * 0.6); });
+  composer.render(dt);
+  // Drop the costliest effect if this machine can't keep up.
+  perf.n++; perf.sum += dt;
+  if (perf.n === 90) {
+    if (perf.sum / perf.n > 0.04 && !document.hidden) {
+      if (gtao.enabled) gtao.enabled = false; // step 1: drop ambient occlusion
+      else if (perf.level === 0) { perf.level = 1; renderer.setPixelRatio(1); composer.setPixelRatio(1); composer.setSize(innerWidth, innerHeight); bloom.enabled = false; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    }
+    perf.n = 0; perf.sum = 0;
+  }
+  requestAnimationFrame(render);
+}
+const perf = {n: 0, sum: 0, level: 0};// Reflections: a little everywhere, more on glossy and metal surfaces.
+scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && m.envMapIntensity === 1) m.envMapIntensity = m.metalness > 0.5 || m.roughness < 0.2 ? 0.6 : 0.22; });
+
+setBusy(false);
+const start = hashShot();
+setCountry('sg', {move: false}); renderer.compile(scene, camera); // compile both stores' shaders now, so switching doesn't stutter
+setCountry(start ? start.c : 'in', {move: false});
+if (EMBED) embedPose(0); else if (start) go(start.i, {cut: true, write: false}); else flyover();
+renderer.compile(scene, camera); // compile every shader now, so switching visits doesn't stutter
+$('#loading').hidden = true;
+requestAnimationFrame(render);
+requestAnimationFrame(() => requestAnimationFrame(() => { window.storeAPI.ready = true; })); // after the first frames are on screen
+  </script>
+</body>
+</html>

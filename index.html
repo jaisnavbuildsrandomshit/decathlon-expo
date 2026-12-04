@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decathlon · Principles of Management · Expo</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --blue:#3643BA; --blue-2:#2C379F; --deep:#0B0F3A; --ink:#04050C;
+  --mint:#7DFFB2; --white:#fff; --soft:rgba(255,255,255,.72); --line:rgba(255,255,255,.32);
+  --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --display:"Archivo","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- scene ---------- */
+#scene{position:fixed;inset:0;overflow:hidden;perspective-origin:50% 38%}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* the 3D store is the world under the runway; the deck keeps every input (pointer-events:none) */
+#storeFrame,#storeTint{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+#storeTint{background:linear-gradient(180deg,rgba(4,5,22,.62),rgba(12,16,70,.28) 38%,rgba(12,16,70,.3) 62%,rgba(4,5,22,.7))}
+.store-on #storeFrame,.store-on #storeTint{opacity:1}
+.board{transition:opacity 1.2s}
+.store-on .board{opacity:0}
+/* Shift + ~ : step off the runway into the full store walkthrough */
+#enterStore{display:none;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--mint);border-radius:99px;color:var(--mint);font:500 12px var(--mono);cursor:pointer}
+#enterStore:hover{background:rgba(125,255,178,.12)}
+.store-on #enterStore{display:flex}
+#fx,#wires,#hud,#storeTint{transition:opacity .6s}
+.walking #world{visibility:hidden}
+.walking #fx,.walking #wires,.walking #hud,.walking #storeTint,.walking #hud>*{opacity:0;pointer-events:none}
+.walking #storeFrame{pointer-events:auto}
+#world{position:absolute;left:50%;top:53%;width:0;height:0;transform-style:preserve-3d}
+/* ---------- panels: one seamless strip (the grid floor and wall are drawn on the #fx canvas) ---------- */
+/* flat colour, side edges only, and a dim gradient that matches at every seam, so slides join invisibly */
+.panel{position:absolute;left:0;top:0;width:1200px;height:776px;margin:-388px 0 0 -600px;
+  /* blue glass: solid where you read, see-through toward both ends once the store is on (--a0 bottom, --a1 top) */
+  background:linear-gradient(to top,rgba(54,67,186,var(--a0,1)),rgba(54,67,186,var(--a1,1)));box-shadow:inset 1.5px 0 0 rgba(255,255,255,.7),inset -1.5px 0 0 rgba(255,255,255,.7);
+  transform-style:preserve-3d;backface-visibility:hidden;cursor:pointer}
+.panel.on{cursor:default}
+.panel::after{content:"";position:absolute;inset:-1px 0;pointer-events:none;
+  background:linear-gradient(to top,rgba(4,5,12,var(--d0,0)),rgba(4,5,12,var(--d1,0)))}
+/* each slide opens with a heading band where its keyword and graph cluster stand up */
+.inner{position:absolute;inset:0;padding:120px 56px 0 56px;display:flex;flex-direction:column;overflow:hidden}
+.panel:not(.cover):not(.end) .inner::after{content:"";position:absolute;left:56px;right:56px;top:104px;border-top:1px dashed rgba(255,255,255,.3)}
+
+/* rulers + side labels, outside the panel like the reference */
+.ruler{position:absolute;top:0;bottom:0;width:46px;pointer-events:none}
+.ruler.l{right:100%;margin-right:22px;border-right:1px solid var(--line)}
+.ruler.r{left:100%;margin-left:22px;border-left:1px solid var(--line)}
+.ruler.l{background:repeating-linear-gradient(180deg,rgba(255,255,255,.45) 0 1px,transparent 1px 36px) right/12px 100% no-repeat}
+.ruler.r{background:repeating-linear-gradient(180deg,rgba(255,255,255,.45) 0 1px,transparent 1px 36px) left/12px 100% no-repeat}
+.ruler b{position:absolute;font:500 15px var(--sans);color:rgba(255,255,255,.55);white-space:nowrap}
+.ruler.l b{right:20px}.ruler.r b{left:20px}
+.ruler b::after{content:"";position:absolute;top:50%;width:14px;height:1px;background:rgba(255,255,255,.8)}
+.ruler.l b::after{left:calc(100% + 6px)}.ruler.r b::after{right:calc(100% + 6px)}
+.side{position:absolute;top:44%;font:600 24px var(--sans);color:rgba(255,255,255,.55);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.panel.on .side{opacity:0}
+.side.l{right:100%;margin-right:110px}.side.r{left:100%;margin-left:110px}
+
+/* extruded keyword that rises off the active panel */
+.kw,.kw-sh{position:absolute;left:44px;top:-8px;font:900 italic 112px/1 var(--display);font-stretch:78%;letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
+.kw{color:#fff;transform-origin:50% 100%;will-change:transform;
+  text-shadow:1px 1px 0 #dfe2ff,2px 2px 0 #cdd1fb,3px 3px 0 #bcc1f5,4px 4px 0 #aab0ee,5px 5px 0 #9aa1e6,6px 6px 0 #8b92dd,7px 7px 0 #7c84d4,8px 8px 0 #6e76ca}
+.kw-sh{color:rgba(6,9,48,.6);filter:blur(8px);transform:translate3d(30px,70px,1px) scaleY(1.25) skewX(-22deg);opacity:0}
+
+
+
+
+/* ---------- slide typography ---------- */
+.kick{font:500 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);display:flex;gap:14px;align-items:center}
+.kick i{font-style:normal;color:#fff;border:1px solid var(--line);padding:3px 8px}
+h2{font:800 38px/1.08 var(--display);font-stretch:92%;letter-spacing:-.01em;margin:12px 0 22px;max-width:980px;text-wrap:balance}
+.body{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
+.body>*{min-height:0}
+.body table{align-self:start}
+.foot{font:400 10.5px/1.5 var(--mono);color:rgba(255,255,255,.6);padding:12px 0 16px;border-top:1px solid var(--line);margin-top:14px}
+.foot b{font-weight:500;color:rgba(255,255,255,.8)}
+.card{background:rgba(255,255,255,.08);border:1px solid var(--line);padding:18px 20px;position:relative}
+.card h3{font:800 italic 22px/1.1 var(--display);font-stretch:85%;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.card h3 small{font:500 12px var(--mono);color:var(--soft);font-style:normal}
+.card p,.card li{font-size:15px;line-height:1.42;color:#fff}
+.card ul{list-style:none;display:grid;gap:8px}
+.tag{display:inline-block;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;margin-right:7px;vertical-align:2px;border:1px solid rgba(255,255,255,.5)}
+.tag.ph{background:#fff;color:var(--blue);border-color:#fff}
+.tag.vi{color:var(--mint);border-color:var(--mint)}
+.num{font:900 italic 46px/1 var(--display);font-stretch:80%;letter-spacing:-.01em}
+.num small{font:500 13px var(--mono);font-style:normal;color:var(--soft);margin-left:6px;letter-spacing:0}
+.pill{display:inline-block;font:500 11px var(--mono);padding:4px 9px;border:1px solid var(--line);border-radius:99px;color:#fff}
+.photo{position:relative;overflow:hidden;background:#111 center/cover no-repeat;border:1px solid rgba(255,255,255,.55)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font:500 11px/1.35 var(--mono);background:linear-gradient(transparent,rgba(4,6,30,.85))}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:left;padding:0 12px 8px;border-bottom:1px solid rgba(255,255,255,.6)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+td:first-child{font:700 italic 15.5px var(--display);font-stretch:88%;white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.06)}
+
+/* staggered reveal on the active slide */
+.panel.on .r{animation:rise .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+
+.panel.on .r:nth-child(2){animation-delay:.08s}.panel.on .r:nth-child(3){animation-delay:.16s}
+.panel.on .r:nth-child(4){animation-delay:.24s}.panel.on .r:nth-child(5){animation-delay:.32s}
+.panel.on .r:nth-child(6){animation-delay:.40s}
+
+/* ---------- cover ---------- */
+.cover .inner{padding:0;flex-direction:row}
+.cover .mark{width:150px;position:relative;border-right:1px solid var(--line)}
+.cover .mark span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:900 italic 132px/1 var(--display);font-stretch:76%;letter-spacing:-.02em;white-space:nowrap}
+.cover .mark em{position:absolute;left:6px;bottom:20px;writing-mode:vertical-rl;transform:rotate(180deg);font:500 11px var(--mono);font-style:normal;color:var(--soft);white-space:nowrap}
+.cover .mid{width:300px;padding:18px 14px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--line)}
+.cover .idx{border:1px solid var(--line);padding:10px 12px;font:400 12.5px/1.75 var(--mono)}
+.cover .idx button{display:flex;justify-content:space-between;width:100%;text-align:left}
+.cover .idx button:hover{color:var(--mint)}
+.cover .stat{border:1px solid var(--line);padding:12px;font:400 12.5px/1.45 var(--mono)}
+.cover .stat .num{font-size:40px;display:block;margin-bottom:4px}
+.cover .graph{flex:1;position:relative;background:var(--deep);margin:14px;border:1px solid rgba(255,255,255,.4);overflow:hidden}
+.cover canvas{position:absolute;inset:0;width:100%;height:100%}
+.cover .title{position:absolute;left:18px;bottom:16px;right:18px;pointer-events:none}
+.cover .title h1{font:900 italic 54px/.95 var(--display);font-stretch:80%;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.cover .title p{font:500 12px var(--mono);color:var(--soft);margin-top:10px}
+
+/* versus layout */
+.vs{display:grid;grid-template-columns:1fr 70px 1fr;gap:0;align-items:stretch}
+.vs .badge{display:grid;place-items:center;font:900 italic 44px var(--display);font-stretch:80%;color:var(--mint)}
+.vs .side-card{display:grid;gap:10px;align-content:start}
+.vs .flag{font:900 italic 30px/1 var(--display);font-stretch:80%;display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #fff;padding-bottom:8px}
+.vs .flag small{font:500 12px var(--mono);font-style:normal;color:var(--soft)}
+.vs .row{border:1px solid var(--line);background:rgba(255,255,255,.07);padding:11px 14px}
+.vs .row b{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.vs .row p{font-size:14.5px;line-height:1.4}
+.vs .row.hi{border-color:var(--mint)}
+.vs .row .num{font-size:34px;color:#fff}
+
+/* meters */
+.meter{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.meter span:first-child{font:700 italic 14.5px var(--display);font-stretch:88%}
+.bar{height:16px;border:1px solid rgba(255,255,255,.5);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:#fff;width:var(--w)}
+.bar.sg i{background:var(--mint)}
+.bar em{position:absolute;right:4px;top:-1px;font:500 10px/16px var(--mono);font-style:normal;mix-blend-mode:difference}
+
+/* scoreboard */
+.score{border:1px solid rgba(255,255,255,.6);background:rgba(4,6,30,.35)}
+.score .hd{display:grid;grid-template-columns:170px 1fr 1fr;border-bottom:1px solid rgba(255,255,255,.6)}
+.score .hd div{padding:10px 14px;font:500 11px var(--mono);letter-spacing:.08em;color:var(--soft)}
+.score .hd div b{display:block;font:900 italic 26px/1.05 var(--display);font-stretch:80%;color:#fff;letter-spacing:0}
+.score .ln{display:grid;grid-template-columns:170px 1fr 1fr;border-bottom:1px solid var(--line)}
+.score .ln:last-child{border:0}
+.score .ln div{padding:9px 14px;font-size:14.5px;line-height:1.35}
+.score .ln div:first-child{font:700 italic 15px var(--display);font-stretch:88%;color:var(--soft)}
+.score .ln div+div{border-left:1px solid var(--line)}
+.crowd{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}
+.crowd i{width:6px;height:14px;border:1px solid #fff}
+.crowd i.f{background:var(--mint);border-color:var(--mint)}
+
+/* plays */
+.plays{grid-template-columns:repeat(3,1fr)}
+.play{display:flex;flex-direction:column;gap:12px}
+.play .n{font:900 italic 74px/.8 var(--display);font-stretch:78%;color:transparent;-webkit-text-stroke:1.5px #fff}
+.play .photo{height:130px}
+.play .imp{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.4}
+.play .imp b{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;color:var(--mint);margin-bottom:3px}
+
+/* closing */
+.end .inner{justify-content:flex-end;padding-bottom:40px;transform:translateZ(1px);background:linear-gradient(180deg,rgba(54,67,186,.15),rgba(54,67,186,.75) 55%,var(--blue) 92%)}
+.end .bg{position:absolute;inset:0;background:url(img/p18.webp) center/cover;opacity:.4;filter:grayscale(1)}
+
+.end .big{position:relative;font:900 italic 168px/.86 var(--display);font-stretch:74%;letter-spacing:-.02em}
+.end .big span{color:transparent;-webkit-text-stroke:2px #fff}
+.end .sub{position:relative;display:flex;justify-content:space-between;align-items:end;margin-top:26px;font:500 13px/1.6 var(--mono);color:var(--soft)}
+.end .sub b{color:#fff;font-weight:500}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:linear-gradient(rgba(4,5,12,.85),transparent)}
+.brand{display:flex;gap:14px;align-items:baseline}
+.brand b{font:900 italic 24px var(--display);font-stretch:85%;letter-spacing:.01em}
+.brand span{font:400 12px var(--mono);color:var(--soft)}
+.right{display:flex;gap:12px;align-items:center;font:500 12px var(--mono)}
+.expo{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.5);border-radius:99px}
+.expo i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.count{padding:7px 12px;background:#fff;color:var(--ink);border-radius:99px;font-weight:500;min-width:76px;text-align:center}
+nav.sec{position:absolute;left:24px;top:50%;transform:translateY(-50%);display:grid;gap:4px;font:400 11.5px var(--mono)}
+nav.sec button{display:flex;justify-content:space-between;gap:26px;padding:3px 0;color:rgba(255,255,255,.55);text-align:left;width:150px}
+nav.sec button i{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;margin-top:4px}
+nav.sec button.on{color:#fff}
+nav.sec button.on i{background:#fff}
+nav.sec button:hover{color:var(--mint)}
+.track{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,60vw);height:30px}
+.track .lane{position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.25)}
+.track .done{position:absolute;left:0;top:14px;height:2px;background:var(--mint);width:0}
+.track .h{position:absolute;top:8px;width:1px;height:14px;background:rgba(255,255,255,.55)}
+.track .runner{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint),-14px 0 0 -3px rgba(125,255,178,.45),-26px 0 0 -4px rgba(125,255,178,.2)}
+.hint{position:absolute;right:24px;bottom:22px;font:400 11px var(--mono);color:rgba(255,255,255,.5)}
+.hint kbd{font:inherit;border:1px solid rgba(255,255,255,.4);padding:1px 5px;border-radius:3px;color:#fff}
+
+/* ---------- add-ons ---------- */
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.stand{transform-origin:50% 100%;will-change:transform}
+/* graph cluster that rises off each slide (the "hub"), wired to its neighbours */
+.hub{position:absolute;left:760px;top:-46px;width:320px;height:150px;pointer-events:none}
+.hub-in{position:absolute;inset:0;animation:bob 5s ease-in-out infinite}
+.hub svg{position:absolute;inset:0;overflow:visible}
+.hub .th{position:absolute;width:64px;height:48px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 8px 18px rgba(0,0,30,.5)}
+.hub .lb{position:absolute;font:500 15px var(--mono);color:#fff;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,40,.8)}
+.hub .lb sup{font-size:10px;color:var(--mint);margin-left:4px}
+.hub .core{position:absolute;width:2px;height:2px;left:159px;top:79px}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* floating store photos that hover beside the runway */
+.float{position:absolute;left:1120px;top:40px;width:180px;height:132px;pointer-events:none}
+.float-in{position:absolute;inset:0;animation:bob 6.5s ease-in-out infinite;border:2px solid #fff;background:#000 center/cover;box-shadow:0 30px 40px -10px rgba(0,0,20,.7)}
+.float-in::after{content:attr(data-t);position:absolute;left:0;top:100%;margin-top:6px;font:500 10px var(--mono);color:rgba(255,255,255,.75);white-space:nowrap}
+/* phone that stands up off the Innovation slide */
+.phone-slot{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.phone{position:relative;width:212px;height:420px;border-radius:34px;background:#0a0a0f;border:7px solid #15151c;box-shadow:inset 0 0 0 1.5px #3a3a48,0 40px 50px -16px rgba(0,0,25,.8);overflow:hidden}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone .notch{position:absolute;left:50%;top:9px;width:74px;height:20px;margin-left:-37px;background:#000;border-radius:12px;z-index:2}
+.phone .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 14px;font:500 11px/1.35 var(--mono);background:linear-gradient(transparent,rgba(0,0,0,.85))}
+/* light sweep across the active slide */
+.panel.on .inner::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-30%;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-18deg);animation:sweep 7s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes sweep{0%{left:-30%}55%,100%{left:120%}}
+/* stadium LED boards along the floor, and pulses running down the grid */
+.board{position:absolute;left:0;top:0;width:6000px;height:90px;margin:-45px 0 0 -3000px;overflow:hidden;background:#05060d;border-top:2px solid #2b2f55;border-bottom:2px solid #2b2f55;pointer-events:none}
+.board::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 1.2px,#05060d 1.8px) 0 0/5px 5px}
+.board span{position:absolute;top:8px;left:0;white-space:nowrap;font:900 italic 66px/1 var(--display);font-stretch:85%;letter-spacing:.02em;color:var(--mint);animation:led 40s linear infinite;text-shadow:0 0 14px rgba(125,255,178,.7)}
+.board.b2 span{color:#fff;animation-duration:52s;animation-direction:reverse;text-shadow:0 0 14px rgba(255,255,255,.6)}
+@keyframes led{to{transform:translateX(-50%)}}
+.pulse{position:absolute;width:3px;height:340px;margin-left:-1px;background:linear-gradient(transparent,rgba(125,255,178,.95),transparent);animation:run 7s linear infinite;pointer-events:none}
+.pulse.h{width:340px;height:3px;margin:-1px 0 0 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation-name:runx}
+@keyframes run{from{transform:translateY(-400px)}to{transform:translateY(7200px)}}
+@keyframes runx{from{transform:translateX(-400px)}to{transform:translateX(7200px)}}
+@media (max-width:900px){nav.sec,.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <iframe id="storeFrame" src="store/?embed" tabindex="-1" aria-hidden="true" title="3D model of Decathlon Andheri West"></iframe>
+  <div id="storeTint"></div>
+  <canvas id="fx"></canvas>
+  <canvas id="wires"></canvas>
+  <div id="world">
+    <div class="board" id="boardL"><span></span></div>
+    <div class="board b2" id="boardR"><span></span></div>
+
+    <!-- 00 · COVER -->
+    <section class="panel cover" data-k="Start">
+      <div class="inner">
+        <div class="mark"><span>DECATHLON</span><em>Principles of Management · Store study · 2026</em></div>
+        <div class="mid">
+          <div class="idx" id="idx"></div>
+          <div class="stat"><span class="num">132</span>stores in India in Aug 2026, around 200 targeted by 2030</div>
+          <div class="stat"><span class="num">37</span>Singapore locations planned by 2026, up from 16 pick-up points</div>
+          <div class="stat"><span class="num">1.58M</span>second-hand products sold group-wide in 2025</div>
+        </div>
+        <div class="graph">
+          <canvas id="graph"></canvas>
+          <div class="title">
+            <h1>One retailer.<br>Two markets.<br>Two store visits.</h1>
+            <p>Dhruv · Dhriti · Eshika · Drashti · Divyansh — Decathlon Andheri, India vs Singapore</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section class="panel" data-k="Overview">
+      <div class="inner">
+        <div class="kick r"><i>01</i>Brand analysis | Corporate overview</div>
+        <h2 class="r">One integrated retailer, built in France and now growing in India and Singapore</h2>
+        <div class="body r" style="grid-template-columns:1fr 1fr 1fr 300px">
+          <div class="card"><h3>Ownership &amp; model <small>01</small></h3><div class="num" style="margin:6px 0 12px">Private</div><p>Owned by the Leclercq and Mulliez families and staff; one model links design, production and distribution.</p></div>
+          <div class="card"><h3>India <small>02</small></h3><div class="num" style="margin:6px 0 12px">132<small>→ ~200 by 2030</small></div><p>Making products in India since 1999 and operating since 2009; 132 stores in August 2026, around 200 targeted by 2030.</p></div>
+          <div class="card"><h3>Singapore <small>03</small></h3><div class="num" style="margin:6px 0 12px">16<small>→ 37 by 2026</small></div><p>Online in 2012, first store in 2016; 16 two-hour pick-up points by July 2024, 37 planned by 2026.</p></div>
+          <figure class="photo"><img src="img/p18.webp" alt="Decathlon storefront inside a mall"><figcaption>Decathlon in a mall, India</figcaption></figure>
+        </div>
+        <div class="foot r"><b>Note:</b> Group: Dhruv, Dhriti, Eshika, Drashti and Divyansh | Principles of Management | Decathlon. India count: August 2026 (200 is a target). Singapore count: July 2024.<br><b>Source:</b> Decathlon (n.d.-e); Decathlon (n.d.-b); Decathlon (2026); Goel (2026a); Majumdar (2026); Reuters (2025); Tang (2022); Van (2024)</div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="panel" data-k="Forces">
+      <div class="inner">
+        <div class="kick r"><i>02</i>Brand analysis | Corporate environment</div>
+        <h2 class="r">Eight outside forces differ in India and Singapore; both reward low prices</h2>
+        <div class="body r" style="grid-template-columns:1fr 240px">
+          <table>
+            <tr><th>Force</th><th>India</th><th>Singapore</th></tr>
+            <tr><td>Customers</td><td>Want stores, online and fair prices</td><td>Beginners want wide choice, low prices</td></tr>
+            <tr><td>Competitors</td><td>Nike, Adidas, Puma, local brands</td><td>Niche and global brands; old chains shrank</td></tr>
+            <tr><td>Government</td><td>FDI over 51% needs 30% Indian goods</td><td>GST rises squeeze margins; agency tie-ups</td></tr>
+            <tr><td>Economy</td><td>Tight control of supply and costs</td><td>Rent, wages, energy, currency raise costs</td></tr>
+            <tr><td>Society &amp; culture</td><td>Yoga, fitness and cricket shape design</td><td>More people take sport seriously</td></tr>
+            <tr><td>Technology</td><td>AI predicts local demand</td><td>2-hour Click &amp; Collect; 12% online sales</td></tr>
+            <tr><td>Suppliers</td><td>113 sites, 83 suppliers (July 2025)</td><td>Sourced within the region to cut costs</td></tr>
+            <tr><td>Local community</td><td>Cricket coaching at some stores</td><td>Buy Back, Second Life, tennis community</td></tr>
+          </table>
+          <div style="display:grid;gap:12px;grid-template-rows:1fr 1fr">
+            <figure class="photo"><img src="img/p11.webp" alt="Cricket bats on display"><figcaption>Cricket shapes the range</figcaption></figure>
+            <figure class="photo"><img src="img/p07.webp" alt="App sign-up and points sign"><figcaption>App &amp; points sign in store</figcaption></figure>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> Each row: what is happening around the company that management must respond to? Technology (India) is management's own account.<br><b>Source:</b> Goel (2026a); Goel (2026b); Reuters (2025); DPIIT (2019); Enerva (2025); Decathlon Sports India (n.d.-b); Tang (2022); Van (2024); Ong (2025); Khoo (2024)</div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="panel" data-k="Strategy">
+      <div class="inner">
+        <div class="kick r"><i>03</i>Brand analysis | Strategy and ESG</div>
+        <h2 class="r">Cost leadership fits both markets, but India faces rivals and Singapore faces costs</h2>
+        <div class="body r" style="grid-template-columns:1.25fr 1fr">
+          <table>
+            <tr><th>SWOT</th><th>India</th><th>Singapore</th></tr>
+            <tr><td>Strengths</td><td>Integrated model; ~70% of products made locally</td><td>Low prices; wide range under one roof</td></tr>
+            <tr><td>Weaknesses</td><td>Many channels are hard to coordinate</td><td>Not immune to rent and cost increases</td></tr>
+            <tr><td>Opportunities</td><td>~200 stores targeted by 2030</td><td>37 locations planned; online share rising</td></tr>
+            <tr><td>Threats</td><td>Nike, Adidas, Puma and local rivals</td><td>Niche specialists for serious players</td></tr>
+          </table>
+          <div style="display:grid;gap:12px;align-content:start">
+            <div class="card" style="padding:14px 16px">
+              <h3>Five Forces <small>our ratings · <span style="color:#fff">■ India</span> <span style="color:var(--mint)">■ Singapore</span></small></h3>
+              <div class="meter"><span>Rivalry</span><div class="bar"><i style="--w:100%"></i><em>High</em></div><div class="bar sg"><i style="--w:100%"></i><em>High</em></div></div>
+              <div class="meter"><span>New entrants</span><div class="bar"><i style="--w:62%"></i><em>Mod.</em></div><div class="bar sg"><i style="--w:62%"></i><em>Mod.</em></div></div>
+              <div class="meter"><span>Suppliers</span><div class="bar"><i style="--w:40%"></i><em>Low-mod.</em></div><div class="bar sg"><i style="--w:40%"></i><em>Low-mod.</em></div></div>
+              <div class="meter"><span>Buyers</span><div class="bar"><i style="--w:62%"></i><em>Mod.</em></div><div class="bar sg"><i style="--w:100%"></i><em>High</em></div></div>
+              <div class="meter" style="border:0"><span>Substitutes</span><div class="bar"><i style="--w:62%"></i><em>Mod.</em></div><div class="bar sg"><i style="--w:62%"></i><em>Mod.</em></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="card" style="padding:14px 16px"><h3 style="font-size:18px">Generic strategy</h3><p>Broad cost leadership in both countries <span class="pill" style="margin-top:6px">our view</span></p></div>
+              <div class="card" style="padding:14px 16px"><h3 style="font-size:18px">ESG &amp; CSR</h3><p><b class="num" style="font-size:30px">42%</b> emissions cut targeted by 2030; 1.58 million second-hand products sold in 2025</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> SWOT, Five Forces ratings and strategy labels are our analysis, based on the cited sources. ESG figures are group-wide.<br><b>Source:</b> Goel (2026a); Reuters (2025); Decathlon (n.d.-b); Decathlon (n.d.-d); Bright &amp; Cortes (2019); Institute for Strategy &amp; Competitiveness (n.d.); Tang (2022); Van (2024); Ong (2025)</div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="panel" data-k="Organising">
+      <div class="inner">
+        <div class="kick r"><i>04</i>Store visits | Organising and controlling</div>
+        <h2 class="r">Zones and flexible staff organise the store; returns and feedback signs control quality</h2>
+        <div class="body r" style="grid-template-columns:1fr 1fr 1fr">
+          <div style="display:grid;gap:14px;grid-column:span 2;grid-template-columns:1fr 1fr">
+            <div class="card"><h3>Organising</h3><ul>
+              <li><span class="tag ph">Photo</span>Aisles are labelled by sport and customer group, and clothing sits in size baskets</li>
+              <li><span class="tag vi">Visit</span>Staff cleaned and greeted on 21 Oct, and moved around helping on 29 Nov</li></ul></div>
+            <div class="card"><h3>Controlling</h3><ul>
+              <li><span class="tag ph">Photo</span>"Satisfied or Satisfied", exchange and returns signs, feedback QR codes and a ceiling camera near billing</li>
+              <li><span class="tag vi">Visit</span>One customer at checkout on 21 Oct; self and assisted checkout both used on 29 Nov</li>
+              <li><span class="tag vi">Visit</span>Upstairs gym equipment was dusty on both visits</li></ul></div>
+            <figure class="photo" style="height:180px"><img src="img/p04.webp" alt="Aisle signs: Outdoor Sports, Men, Apparels"><figcaption>21 Oct: aisle labels by sport and customer group</figcaption></figure>
+            <figure class="photo" style="height:180px"><img src="img/p08.webp" alt="Accessories and Equipments aisle sign with staff"><figcaption>21 Oct: "Accessories / Equipments" zone signs</figcaption></figure>
+          </div>
+          <figure class="photo"><img src="img/p17.webp" alt="Busy assisted checkout under Satisfied or Satisfied sign"><figcaption>29 Nov: busy assisted checkout and returns signs</figcaption></figure>
+        </div>
+        <div class="foot r"><b>Note:</b> Photo = visible in our photographs. Visit = our own account. Decathlon Andheri, 21 Oct and 29 Nov 2026. &nbsp;<b>Source:</b> Group store visits</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="panel" data-k="Culture">
+      <div class="inner">
+        <div class="kick r"><i>05</i>Store visits | Corporate culture, ethics and CSR</div>
+        <h2 class="r">Helpful blue-vest staff set the culture, and a Second life sign hints at reuse</h2>
+        <div class="body r" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="card"><h3>Corporate culture</h3><ul>
+            <li><span class="tag ph">Photo</span>Staff wear blue vests, and a "Ready to play?" sign sits at the pick-up counter</li>
+            <li><span class="tag vi">Visit</span>Modern English songs played on 21 Oct; no music on 29 Nov</li>
+            <li><span class="tag vi">Visit</span>Customers tried a carrom board on their own</li>
+            <li><span class="tag vi">Visit</span>No festive decor; 29 Nov balloons were ordinary</li></ul></div>
+          <div class="card"><h3>Ethics &amp; CSR</h3><ul>
+            <li><span class="tag ph">Photo</span>A green "Second life" sign stands behind the exercise bikes</li>
+            <li><span class="tag ph">Photo</span>Warranty and returns text on display</li>
+            <li><span class="tag vi">Visit</span>Wide aisles, a ramp and a lift were present</li></ul></div>
+          <div style="display:grid;gap:12px;grid-template-rows:1.2fr 1fr">
+            <figure class="photo"><img src="img/p06.webp" alt="Exercise bikes with a green Second life sign behind them" style="object-position:38% 40%"><figcaption>21 Oct: green "Second life" sign behind the exercise bikes</figcaption></figure>
+            <figure class="photo"><img src="img/p10.webp" alt="Blue-vest staff at the billing counter"><figcaption>29 Nov: blue-vest staff at billing</figcaption></figure>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> Photo = visible in our photographs. Visit = our own account. The small text on the Second life sign is unreadable. &nbsp;<b>Source:</b> Group store visits</div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="panel" data-k="Innovation">
+      <div class="inner">
+        <div class="kick r"><i>06</i>Store visits | Change and innovation, managing diversity</div>
+        <h2 class="r">Digital services and an accessible layout both stand out in store</h2>
+        <div class="body r" style="grid-template-columns:1fr 1fr 1.15fr">
+          <div class="card"><h3>Change &amp; innovation</h3><ul>
+            <li><span class="tag ph">Photo</span>Three self-checkout terminals and QR codes (21 Oct)</li>
+            <li><span class="tag ph">Photo</span>"2 Hour Quick Delivery", "Free Pick from store within 4 hours" and "Earn Points for Every Move" signs (29 Nov)</li>
+            <li><span class="tag vi">Visit</span>Self and assisted checkout both used on 29 Nov</li></ul>
+            <figure class="photo" style="height:150px;margin-top:14px"><img src="img/p03.webp" alt="Three self-checkout terminals"><figcaption>21 Oct: three self-checkout terminals</figcaption></figure></div>
+          <div class="card"><h3>Managing diversity</h3><ul>
+            <li><span class="tag ph">Photo</span>Customers of many ages, including children and families</li>
+            <li><span class="tag vi">Visit</span>Wide aisles, a ramp and a lift ease movement</li></ul>
+            <figure class="photo" style="height:200px;margin-top:14px"><img src="img/p13.webp" alt="Families walking in a store aisle"><figcaption>29 Nov: families in the aisle</figcaption></figure></div>
+          <div class="phone-slot"><div class="phone stand" data-lift="8"><div class="notch"></div><img src="img/p07.webp" alt="In-store sign for the Decathlon app and points"><div class="cap">29 Nov: "Earn Points for Every Move" app sign in store</div></div></div>
+        </div>
+        <div class="foot r"><b>Note:</b> Photo = visible in our photographs. Visit = our own account. Staff languages were not recorded. &nbsp;<b>Source:</b> Group store visits</div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="panel" data-k="Two visits">
+      <div class="inner">
+        <div class="kick r"><i>07</i>Store visits | Two visits and global environment</div>
+        <h2 class="r">The second visit was much busier, and cricket and carrom products stood out</h2>
+        <div class="body r" style="grid-template-columns:1.6fr 1fr">
+          <div class="score">
+            <div class="hd"><div>What we compared</div><div>Wed · about 6 pm<b>21 October</b></div><div>Sun · about 6:30 pm<b>29 November</b></div></div>
+            <div class="ln"><div>Crowd</div><div>Quiet; one customer checking out <span class="crowd"><i class="f"></i><i></i><i></i><i></i><i></i></span></div><div>Busy, with a crowd at billing <span class="crowd"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div></div>
+            <div class="ln"><div>Checkout</div><div>One customer on a staff terminal</div><div>Self-checkout and assisted checkout in use</div></div>
+            <div class="ln"><div>Staff</div><div>Cleaning, arranging and greeting</div><div>Moving around and helping customers</div></div>
+            <div class="ln"><div>Sound &amp; decor</div><div>Music; no festive decor</div><div>No music; ordinary balloons</div></div>
+            <div class="ln"><div>Range we saw</div><div>Fitness gear, winter jackets, clothing</div><div>Cricket bats and balls, carrom boards, bikes</div></div>
+          </div>
+          <div style="display:grid;gap:12px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+            <figure class="photo"><img src="img/p05.webp" alt="Quiet billing area"><figcaption>21 Oct: quiet</figcaption></figure>
+            <figure class="photo"><img src="img/p12.webp" alt="Busy checkout"><figcaption>29 Nov: busy</figcaption></figure>
+            <figure class="photo"><img src="img/p09.webp" alt="Winter jackets on display"><figcaption>21 Oct: winter jackets</figcaption></figure>
+            <figure class="photo"><img src="img/p16.webp" alt="Customers trying a carrom board"><figcaption>29 Nov: carrom boards</figcaption></figure>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> Global environment: we did not check where products were made or compare with other countries in store, so this row shows only the range we saw. Visits: Decathlon Andheri, Wednesday 21 October 2026 and Sunday 29 November 2026. &nbsp;<b>Source:</b> Group store visits</div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="panel" data-k="Assortment">
+      <div class="inner">
+        <div class="kick r"><i>08</i>India and Singapore | Assortment and pricing</div>
+        <h2 class="r">India and Singapore share brands, but range and marketing follow local needs</h2>
+        <div class="body r vs">
+          <div class="side-card">
+            <div class="flag">India <small>IND</small></div>
+            <div class="row"><b>Local product adaptation</b><p>Development centres adapt yoga, fitness, cricket and textile products to local needs</p></div>
+            <div class="row"><b>Seasonal offer</b><p>Diwali Sale (Oct 2025); IPL cricket used to build recall for a summer campaign</p></div>
+            <div class="row hi"><b>Backpack price example · 10 L, website prices</b><p><span class="num">₹299</span> Arpenaz 50 &nbsp;·&nbsp; <span class="num">₹499</span> Arpenaz 100</p></div>
+          </div>
+          <div class="badge">VS</div>
+          <div class="side-card">
+            <div class="flag">Singapore <small>SGP</small></div>
+            <div class="row"><b>Local product adaptation</b><p>Shares the group brand structure; no local development evidence found</p></div>
+            <div class="row"><b>Seasonal offer</b><p>Winter[proof]: <b style="display:inline;font:900 italic 20px var(--display);color:var(--mint)">−18°C</b> cold rooms and winter ranges in 23+ stores for year-end travel</p></div>
+            <div class="row hi"><b>Backpack price example · 10 L, website prices</b><p><span class="num">S$3.90</span> Arpenaz 50 &nbsp;·&nbsp; <span class="num">S$6.90</span> NH100 Arpenaz</p></div>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> Prices are website listings retrieved on 17 October 2026, not store shelf prices. The backpacks are similar 10-litre items, not identical products, and no exchange rate is applied.<br><b>Source:</b> Decathlon (n.d.-c); Gopalakrishnan (2026); Decathlon Sports India (2025); Kumar (2025); Shirbeeni (2026); Decathlon Sports India (n.d.-a); Decathlon Singapore (n.d.-c)</div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="panel" data-k="Formats">
+      <div class="inner">
+        <div class="kick r"><i>09</i>India and Singapore | Formats and local adaptation</div>
+        <h2 class="r">Decathlon shares one brand and layout logic but localises range, services and campaigns</h2>
+        <div class="body r vs">
+          <div class="side-card">
+            <div class="flag">Decathlon Andheri <small>IND</small></div>
+            <div class="row"><b>Store used</b><p>Our own visits on 21 October and 29 November 2026</p></div>
+            <figure class="photo" style="height:96px"><img src="img/p14.webp" alt="Staff helping customers in the bike area"><figcaption>29 Nov: staff helping at the bike area</figcaption></figure>
+            <div class="row"><b>Layout and services</b><p>Sport-labelled aisles, size baskets, bike workshop board, pick-up counter, ramp and lift</p></div>
+            <div class="row"><b>Seasonal decor and campaigns</b><p>No festive decor on 21 Oct; ordinary balloons on 29 Nov</p></div>
+          </div>
+          <div class="badge">VS</div>
+          <div class="side-card">
+            <div class="flag">Kallang flagship <small>SGP</small></div>
+            <div class="row hi"><b>Store used</b><p>A flagship of about <span class="num" style="font-size:26px">5,000 m²</span> (CNA, March 2024)</p></div>
+            <div class="row"><b>Layout and services</b><p>Official page lists bike servicing and a free outdoor court; aisle signs are a general feature</p></div>
+            <div class="row"><b>Seasonal decor and campaigns</b><p>Winter[proof] cold rooms at Kallang and other stores, October to January</p></div>
+          </div>
+        </div>
+        <div class="foot r"><b>Note:</b> This compares one Andheri outlet with the Kallang flagship and is not a claim about all stores in either country. Aisle signs and testing areas in the CNA article are general descriptions, not Kallang-specific.<br><b>Source:</b> Khoo (2024); Decathlon Singapore (n.d.-a); Shirbeeni (2026); Decathlon (n.d.-c); Gopalakrishnan (2026)</div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="panel" data-k="Next moves">
+      <div class="inner">
+        <div class="kick r"><i>10</i>Recommendations</div>
+        <h2 class="r">Three changes at Andheri would improve service, cleanliness and sustainability</h2>
+        <div class="body plays r">
+          <div class="card play"><div class="n">01</div><figure class="photo"><img src="img/p17.webp" alt="Busy billing area"></figure>
+            <p>Put staff where customers need them: at testing areas and, at busy times, at billing</p><div><span class="pill">Organising &amp; Controlling</span></div>
+            <div class="imp"><b>EXPECTED IMPACT →</b>Better service, shorter queues and more confident product trials</div></div>
+          <div class="card play"><div class="n">02</div><figure class="photo"><img src="img/p06.webp" alt="Gym equipment area" style="object-position:30% 60%"></figure>
+            <p>Keep test equipment clean, starting with the dusty upstairs gym equipment</p><div><span class="pill">Controlling</span></div>
+            <div class="imp"><b>EXPECTED IMPACT →</b>A better customer experience and a stronger case to buy the equipment</div></div>
+          <div class="card play"><div class="n">03</div><figure class="photo" style="background-image:url(img/p06.webp);background-size:520%;background-position:40.5% 31%" role="img" aria-label="Close-up of the Second life sign"></figure>
+            <p>Make the "Second life" sign clearer so customers know what it offers</p><div><span class="pill">Ethics &amp; CSR</span></div>
+            <div class="imp"><b>EXPECTED IMPACT →</b>More customer use and trust in the store's sustainability efforts</div></div>
+        </div>
+        <div class="foot r"><b>Note:</b> Recommendations come from the group's own visits. The dusty gym equipment and the unreadable Second life sign are our observations at one store. &nbsp;<b>Source:</b> Group store visits</div>
+      </div>
+    </section>
+
+    <!-- 11 · END -->
+    <section class="panel end" data-k="Ready?">
+      <div class="bg"></div>
+      <div class="inner">
+        <div class="big r">Ready<br><span>to play?</span></div>
+        <div class="sub r"><div>Thank you — questions welcome.<br><b>Dhruv · Dhriti · Eshika · Drashti · Divyansh</b></div><div style="text-align:right">Principles of Management<br>Decathlon Andheri · India vs Singapore</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="top">
+    <div class="brand"><b>DECATHLON</b><span>POM Group Project · 2026</span></div>
+    <div class="right"><button id="enterStore" title="Walk through the 3D store (Shift + ~)">ENTER STORE ⤢</button><div class="expo"><i></i>EXPO MODE</div><div class="count" id="count">00 / 11</div></div>
+  </div>
+
+  <div class="track" id="track"><div class="lane"></div><div class="done" id="done"></div><div class="runner" id="runner"></div></div>
+  <div class="hint"><kbd>←</kbd> <kbd>→</kbd> or scroll · <kbd>F</kbd> fullscreen</div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const panels = [...document.querySelectorAll('.panel')];
+const N = panels.length, PH = 776, STEP = PH;
+const keys = panels.map(p => p.dataset.k);
+
+/* ---------- decorate panels: keyword, rulers, side labels ---------- */
+panels.forEach((p, i) => {
+  if (i > 0 && i < N - 1) {
+    p.insertAdjacentHTML('beforeend', `<div class="kw-sh">${keys[i]}</div><div class="kw">${keys[i]}</div>`);
+  }
+  const m = i * 100;
+  const rul = side => `<div class="ruler ${side}"><b style="top:-9px">${m} m</b><b style="top:${PH/2-9}px">${m + 50} m</b></div>`;
+  p.insertAdjacentHTML('beforeend', rul('l') + rul('r') +
+    `<div class="side l">${keys[i]}</div><div class="side r">${keys[i]}</div>`);
+  p.addEventListener('click', () => { if (i !== target) go(i); });
+});
+
+/* ---------- nav, cover index, progress track ---------- */
+const pad = n => String(n).padStart(2, '0');
+
+$('#idx').innerHTML = keys.slice(1).map((k, i) => `<button data-i="${i + 1}"><span>${k}</span><span>${pad(i + 1)}</span></button>`).join('');
+document.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); go(+b.dataset.i); }));
+$('#track').insertAdjacentHTML('beforeend', keys.map((_, i) => `<div class="h" style="left:${i / (N - 1) * 100}%"></div>`).join(''));
+
+/* ---------- the runway curve ----------
+   One continuous slanted strip, like Shopify's Expo page: the slide in focus leans back 40°,
+   the strip lies flatter as it climbs away and stands steeper as it drops toward you (a quarter-pipe). */
+const D2R = Math.PI / 180, ss = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
+const FOCUS_TILT = 40;
+function phi(u) { // tilt from vertical, in degrees, at arc offset u (px) from the focus point
+  return u >= 0 ? FOCUS_TILT + 30 * ss(u / (2.2 * STEP)) : FOCUS_TILT - 16 * ss(-u / (1.8 * STEP));
+}
+const DS = 6, UMIN = -3 * STEP, UMAX = 6 * STEP, table = [];
+{ // integrate tangent (0,-cosφ,-sinφ) along the strip, both directions from 0
+  const n0 = Math.round(-UMIN / DS), n1 = Math.round(UMAX / DS);
+  table[n0] = { y: 0, z: 0, a: phi(0) };
+  for (let k = 1, y = 0, z = 0; k <= n1; k++) { const a = phi((k - .5) * DS) * D2R; y -= Math.cos(a) * DS; z -= Math.sin(a) * DS; table[n0 + k] = { y, z, a: phi(k * DS) }; }
+  for (let k = 1, y = 0, z = 0; k <= n0; k++) { const a = phi(-(k - .5) * DS) * D2R; y += Math.cos(a) * DS; z += Math.sin(a) * DS; table[n0 - k] = { y, z, a: phi(-k * DS) }; }
+}
+// how far a point of the strip has faded into the dark (0 = full colour, 1 = gone)
+const dark = u => u >= 0 ? Math.min(1, .1 * u / STEP + Math.max(0, (u / STEP - 2.3) / 1.6)) : Math.min(1, -u / STEP * .55);
+// once the store is on (ga eases 0 → 1), the strip turns to glass away from the slide in focus
+let ga = 0, dimK = 1;
+const glass = u => 1 - ga * (u >= 0 ? .74 * ss((u - .3 * STEP) / STEP) : .62 * ss((-u - .3 * STEP) / (.9 * STEP)));
+function at(u) {
+  const f = (Math.min(UMAX, Math.max(UMIN, u)) - UMIN) / DS, k = Math.min(table.length - 2, Math.floor(f)), t = f - k;
+  const A = table[k], B = table[k + 1];
+  return { y: A.y + (B.y - A.y) * t, z: A.z + (B.z - A.z) * t, a: A.a + (B.a - A.a) * t };
+}
+
+/* ---------- state + navigation ---------- */
+let target = 0, cur = 0, vel = 0, mx = .5, my = .5, pmx = .5, pmy = .5;
+const startHash = parseInt(location.hash.slice(1));
+if (startHash >= 0 && startHash < N) target = cur = startHash;
+// target is a continuous position along the strip (2.5 = halfway between slides 2 and 3)
+const clampT = v => Math.max(0, Math.min(N - 1, v));
+const kws = panels.map(p => p.querySelector('.kw') ? [p.querySelector('.kw'), p.querySelector('.kw-sh')] : null);
+function go(i) { target = clampT(i); }
+addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1)); if (h >= 0 && h < N && h !== Math.round(target)) target = h; });
+
+// arrow keys step slide to slide (PowerPoint style), even from a half-scrolled position
+addEventListener('keydown', e => {
+  if (e.key === '~' || (e.shiftKey && e.code === 'Backquote')) { e.preventDefault(); walking ? exitStoreWalk() : enterStoreWalk(); return; }
+  if (walking || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key, next = Math.floor(target + 1e-3) + 1, prev = Math.ceil(target - 1e-3) - 1;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { go(e.shiftKey && k === ' ' ? prev : next); e.preventDefault(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { go(prev); e.preventDefault(); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(N - 1);
+  else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+});
+// continuous scroll: wheel pixels move the strip directly
+addEventListener('wheel', e => {
+  e.preventDefault();
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  go(target + d * (e.deltaMode === 1 ? 40 : 1) / STEP * 1.1);
+}, { passive: false });
+let ty = null;
+addEventListener('touchstart', e => ty = e.touches[0].clientY, { passive: true });
+addEventListener('touchmove', e => { if (ty == null) return; const y = e.touches[0].clientY; go(target + (ty - y) / (STEP * K) * 1.6); ty = y; }, { passive: true });
+addEventListener('touchend', () => ty = null);
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; });
+
+/* ---------- layout scale ---------- */
+const scene = $('#scene'), world = $('#world');
+let K = 1, storeOn = false, floorA = 1;
+const storeFrame = document.getElementById('storeFrame'), storeApi = () => { try { return storeFrame.contentWindow.storeAPI; } catch { return null; } };
+// Shift + ~ (or the ENTER STORE button): the runway steps aside and the store's own walkthrough takes over
+let walking = false;
+function enterStoreWalk() {
+  const api = storeApi();
+  if (!storeOn || !api || walking) return;
+  walking = true; document.body.classList.add('walking');
+  api.walk(true); storeFrame.focus(); // the store's arrows, card and buttons now take the input
+}
+function exitStoreWalk() {
+  if (!walking) return;
+  walking = false; document.body.classList.remove('walking');
+  storeApi()?.walk(false); storeFrame.blur(); window.focus(); // the runway resumes exactly where it was
+}
+window.exitStoreWalk = exitStoreWalk; // the store's "Back to the deck" button and its Shift + ~ call this
+document.getElementById('enterStore').addEventListener('click', enterStoreWalk);
+function fit() {
+  K = Math.min(innerWidth * .72 / 1200, innerHeight * .72 / 720) * .88; // a little smaller, so the store shows round the runway
+  scene.style.perspective = (1500 * K) + 'px';
+  fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio;
+}
+
+/* ---------- background fx: wireframe sports kit, formulas, speed lines ---------- */
+const fx = $('#fx'), g = fx.getContext('2d');
+function edgesOf(verts, maxLen) { const E = []; for (let i = 0; i < verts.length; i++) for (let j = i + 1; j < verts.length; j++) { const a = verts[i], b = verts[j]; if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < maxLen) E.push([a, b]); } return E; }
+const ball = (() => { // geodesic ball: icosahedron, one subdivision
+  const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
+  const E0 = edgesOf(V, 2.1), all = V.map(v => v.slice());
+  E0.forEach(([a, b]) => all.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]));
+  const n = all.map(v => { const l = Math.hypot(...v); return v.map(c => c / l); });
+  return edgesOf(n, .66);
+})();
+const wheel = (() => { // bicycle wheel: rim (torus) + spokes
+  const E = [], R = 1, r = .09, U = 36, Vn = 6, P = (i, j) => { const u = i / U * 2 * Math.PI, v = j / Vn * 2 * Math.PI; return [(R + r * Math.cos(v)) * Math.cos(u), (R + r * Math.cos(v)) * Math.sin(u), r * Math.sin(v)]; };
+  for (let i = 0; i < U; i++) for (let j = 0; j < Vn; j++) { E.push([P(i, j), P(i + 1, j)]); if (i % 3 === 0) E.push([P(i, j), P(i, j + 1)]); }
+  for (let i = 0; i < 16; i++) { const u = i / 16 * 2 * Math.PI; E.push([[0, 0, i % 2 ? .12 : -.12], [.91 * Math.cos(u), .91 * Math.sin(u), 0]]); }
+  return E;
+})();
+const dumbbell = (() => { // two hex plates + bar
+  const E = [], hex = (x, rr) => Array.from({ length: 6 }, (_, k) => [x, rr * Math.cos(k * Math.PI / 3), rr * Math.sin(k * Math.PI / 3)]);
+  for (const x of [-1, -.7, .7, 1]) { const h = hex(x, .42); h.forEach((p, k) => E.push([p, h[(k + 1) % 6]])); }
+  for (const [x0, x1] of [[-1, -.7], [.7, 1]]) { const a = hex(x0, .42), b = hex(x1, .42); a.forEach((p, k) => E.push([p, b[k]])); }
+  for (const s of [1, -1]) E.push([[-.7, .06 * s, 0], [.7, .06 * s, 0]], [[-.7, 0, .06 * s], [.7, 0, .06 * s]]);
+  return E;
+})();
+const cone = (() => { // training cone with stripes
+  const E = [], ring = (y, rr, n = 20) => Array.from({ length: n }, (_, k) => [rr * Math.cos(k / n * 2 * Math.PI), y, rr * Math.sin(k / n * 2 * Math.PI)]);
+  const levels = [[.9, .75], [.35, .5], [-.1, .32], [-.55, .14]];
+  levels.forEach(([y, rr]) => { const R = ring(y, rr); R.forEach((p, k) => E.push([p, R[(k + 1) % R.length]])); });
+  const base = ring(.9, .75, 10); base.forEach(p => E.push([p, [0, -.85, 0]]));
+  const sq = [[-.95, .9, -.95], [.95, .9, -.95], [.95, .9, .95], [-.95, .9, .95]]; sq.forEach((p, k) => E.push([p, sq[(k + 1) % 4]]));
+  return E;
+})();
+const kit = [
+  { E: ball, x: .085, y: .30, s: .055, rx: .4, ry: .7, label: 'BALL · r = 11 cm' },
+  { E: wheel, x: .92, y: .30, s: .065, rx: 1.1, ry: .35, label: 'WHEEL · ω = v / r' },
+  { E: dumbbell, x: .07, y: .80, s: .06, rx: .9, ry: .5, label: 'DUMBBELL · 2 × 12.5 kg' },
+  { E: cone, x: .935, y: .78, s: .05, rx: .25, ry: .9, label: 'CONE · 5 m drills' },
+];
+const formulas = [
+  { t: 'HR(t) = HR₀ + Δ(1 − e^(−t/τ))', f: (x, p) => 1 - 2 * Math.exp(-(x + 1) * 2.2) + .12 * Math.sin(9 * x + p * 3), v: p => `♥ ${Math.round(128 + 14 * Math.sin(p * .9))} bpm`, x: .05, y: .11, left: true },
+  { t: 'v = d / t', f: (x, p) => Math.sin(2 * Math.PI * x + p), v: p => { const s = 292 + 9 * Math.sin(p * .7); return `pace ${Math.floor(s / 60)}:${pad(Math.round(s % 60))} /km`; }, x: .95, y: .11, left: false },
+];
+function proj(p, o, t, size) {
+  let [x, y, z] = p; const a = t * o.ry, b = t * o.rx * .6 + .5;
+  [x, z] = [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
+  [y, z] = [y * Math.cos(b) - z * Math.sin(b), y * Math.sin(b) + z * Math.cos(b)];
+  const f = 3.2 / (3.2 + z); return [x * f * size, y * f * size];
+}
+function drawFx(t, speed) {
+  const W = fx.width, H = fx.height, d = devicePixelRatio;
+  g.clearRect(0, 0, W, H);
+  // the grid floor shows until the 3D store is ready (and stays if WebGL is unavailable)
+  if (floorA > .01) { g.globalAlpha = floorA; drawFloor(t); g.globalAlpha = 1; }
+  // stadium floodlights sweeping down from the top corners
+  g.globalCompositeOperation = 'lighter';
+  for (const [sx, ph] of [[.14, 0], [.86, 2.1]]) {
+    const ang = Math.PI / 2 + Math.sin(t * .35 + ph) * .38 * (sx < .5 ? 1 : -1) + (sx < .5 ? -.32 : .32), len = H * 1.3, spread = .13;
+    const x0 = sx * W, y0 = -H * .06, gr = g.createLinearGradient(x0, y0, x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len);
+    gr.addColorStop(0, `rgba(170,185,255,${storeOn ? .07 : .16})`); gr.addColorStop(1, 'rgba(170,185,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0);
+    g.lineTo(x0 + Math.cos(ang - spread) * len, y0 + Math.sin(ang - spread) * len);
+    g.lineTo(x0 + Math.cos(ang + spread) * len, y0 + Math.sin(ang + spread) * len); g.fill();
+    g.fillStyle = 'rgba(220,228,255,.9)'; g.fillRect(x0 - 14 * d, y0 + H * .06 - 3 * d, 28 * d, 6 * d);
+  }
+  g.globalCompositeOperation = 'source-over';
+  // speed streaks while the runway is moving
+  if (speed > .02) {
+    g.strokeStyle = `rgba(125,255,178,${Math.min(.35, speed * .5)})`; g.lineWidth = d;
+    for (let i = 0; i < 26; i++) { const x = ((i * 0.618 * W * 1.7) % W), y0 = ((i * 97 + t * 900 * Math.sign(vel)) % (H + 300)) - 150, L = 60 + speed * 260; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + L); g.stroke(); }
+  }
+  const drift = Math.sin(cur * .8) * 18 * d;
+  g.lineWidth = d;
+  for (const o of kit) {
+    const size = Math.min(W, H * 1.6) * o.s, cx = o.x * W, cy = o.y * H + drift * (o.x < .5 ? 1 : -1);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath();
+    for (const [a, b] of o.E) { const A = proj(a, o, t * .35 + cur * .6, size), B = proj(b, o, t * .35 + cur * .6, size); g.moveTo(cx + A[0], cy + A[1]); g.lineTo(cx + B[0], cy + B[1]); }
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `500 ${10.5 * d}px "JetBrains Mono", monospace`; g.textAlign = 'center';
+    g.fillText(o.label, cx, cy + size * 1.45);
+  }
+  for (const F of formulas) {
+    const w = 170 * d, h = 34 * d, x0 = F.left ? F.x * W : F.x * W - w, y0 = F.y * H + 30 * d;
+    g.textAlign = F.left ? 'left' : 'right';
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `500 ${13 * d}px "Inter", sans-serif`;
+    g.fillText(F.t, F.left ? x0 : x0 + w, y0 - 14 * d);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(x0, y0 + h); g.lineTo(x0 + w, y0 + h); g.stroke();
+    g.strokeStyle = 'rgba(125,255,178,.85)'; g.beginPath();
+    for (let i = 0; i <= 48; i++) { const u = i / 48, yy = y0 + h / 2 - F.f(u * 2 - 1, t) * h / 2; i ? g.lineTo(x0 + u * w, yy) : g.moveTo(x0 + u * w, yy); }
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 ${12 * d}px "JetBrains Mono", monospace`;
+    g.fillText(F.v(t), F.left ? x0 : x0 + w, y0 + h + 20 * d);
+  }
+}
+
+/* ---------- cover constellation (hubs = slides, leaves = store photos) ---------- */
+const gc = $('#graph'), gx = gc.getContext('2d');
+const thumbs = Array.from({ length: 18 }, (_, i) => { const im = new Image(); im.src = `img/t${pad(i + 1)}.webp`; return im; });
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hubs = keys.slice(1, N - 1).map((k, i) => {
+  const a = i / (N - 2) * Math.PI * 2 + rnd() * .5, rr = .26 + rnd() * .14;
+  const h = { k, i: i + 1, x: .52 + Math.cos(a) * rr * .9, y: .42 + Math.sin(a) * rr * .85, leaves: [] };
+  const n = 7 + Math.floor(rnd() * 8);
+  for (let j = 0; j < n; j++) { const b = rnd() * Math.PI * 2, d = .05 + rnd() * .11; h.leaves.push({ x: h.x + Math.cos(b) * d, y: h.y + Math.sin(b) * d * 1.1, img: j < 2 ? thumbs[(i * 2 + j) % 18] : null, ph: rnd() * 6 }); }
+  return h;
+});
+let hover = -1;
+gc.addEventListener('pointermove', e => {
+  const x = e.offsetX / gc.clientWidth, y = e.offsetY / gc.clientHeight; // offsetX is in the canvas's own (untransformed) space
+  hover = -1; let best = .06;
+  hubs.forEach((h, i) => { const d = Math.hypot(h.x - x, h.y - y); if (d < best) { best = d; hover = i; } });
+  gc.style.cursor = hover >= 0 ? 'pointer' : '';
+});
+gc.addEventListener('pointerleave', () => hover = -1);
+gc.addEventListener('click', e => { if (hover >= 0) { e.stopPropagation(); go(hubs[hover].i); } });
+function drawGraph(t) {
+  const d = devicePixelRatio, W = gc.clientWidth * d, H = gc.clientHeight * d;
+  if (gc.width !== W) { gc.width = W; gc.height = H; }
+  gx.clearRect(0, 0, W, H);
+  const P = (x, y, ph = 0) => [(x + Math.sin(t * .4 + ph) * .006) * W, (y + Math.cos(t * .33 + ph) * .006) * H];
+  // hub-to-hub links
+  gx.lineWidth = d; gx.strokeStyle = 'rgba(120,135,255,.18)'; gx.beginPath();
+  hubs.forEach((a, i) => hubs.forEach((b, j) => { if (j > i && (j - i) % 3 === 1) { const A = P(a.x, a.y), B = P(b.x, b.y); gx.moveTo(...A); gx.lineTo(...B); } }));
+  gx.stroke();
+  hubs.forEach((h, i) => {
+    const on = i === hover, H0 = P(h.x, h.y);
+    for (const l of h.leaves) {
+      const L = P(l.x, l.y, l.ph);
+      gx.strokeStyle = on ? 'rgba(125,255,178,.85)' : 'rgba(110,130,255,.45)'; gx.beginPath(); gx.moveTo(...H0); gx.lineTo(...L); gx.stroke();
+      if (l.img && l.img.complete) { const s = (on ? 34 : 26) * d; gx.drawImage(l.img, L[0] - s / 2, L[1] - s * .375, s, s * .75); gx.strokeStyle = '#fff'; gx.strokeRect(L[0] - s / 2, L[1] - s * .375, s, s * .75); }
+      else { gx.fillStyle = on ? '#7DFFB2' : 'rgba(140,155,255,.9)'; gx.fillRect(L[0] - 2 * d, L[1] - 2 * d, 4 * d, 4 * d); }
+    }
+    gx.fillStyle = on ? '#7DFFB2' : '#6f7dff'; gx.fillRect(H0[0] - 4 * d, H0[1] - 4 * d, 8 * d, 8 * d);
+    gx.fillStyle = '#fff'; gx.font = `500 ${(on ? 17 : 12.5) * d}px "JetBrains Mono", monospace`; gx.textAlign = 'left';
+    gx.fillText(h.k, H0[0] + 9 * d, H0[1] - 7 * d);
+    gx.fillStyle = 'rgba(255,255,255,.55)'; gx.font = `400 ${10 * d}px "JetBrains Mono", monospace`;
+    gx.fillText(pad(h.i), H0[0] + 9 * d + gx.measureText(h.k).width * (on ? 1.75 : 1.3) + 4 * d, H0[1] - 12 * d);
+  });
+}
+
+/* ---------- add-ons: hubs, floating photos, LED boards, grid pulses ---------- */
+panels.forEach((p, i) => {
+  if (i === 0 || i === N - 1) return;
+  // a small graph cluster rises off each slide; its thumbnails come from that slide's own photos
+  const srcs = [...new Set([...p.querySelectorAll('img')].map(im => im.getAttribute('src')))].slice(0, 3);
+  let s2 = i * 977 + 13; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+  const cx = 160, cy = 80, nodes = [];
+  for (let j = 0; j < 12; j++) { const a = r2() * Math.PI * 2, d = 45 + r2() * 105; nodes.push([cx + Math.cos(a) * d * 1.2, cy + Math.sin(a) * d * .48]); }
+  const lines = nodes.map(([x, y], j) => `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${j < 3 ? '#7DFFB2' : 'rgba(255,255,255,.5)'}" stroke-width="1.2"/>`).join('');
+  const dots = nodes.slice(srcs.length).map(([x, y]) => `<rect x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6" fill="#aab4ff"/>`).join('');
+  const thumbs = srcs.map((s, j) => `<img class="th" src="${s}" alt="" style="left:${(nodes[j][0] - 32).toFixed(0)}px;top:${(nodes[j][1] - 24).toFixed(0)}px">`).join('');
+  const hx = 700 + (i % 3) * 90;
+  p.insertAdjacentHTML('beforeend',
+    `<div class="hub stand" data-always="1" data-lift="30" style="left:${hx}px"><div class="hub-in" style="animation-delay:${-i * .7}s">` +
+    `<svg width="320" height="150">${lines}${dots}<rect x="${cx - 5}" y="${cy - 5}" width="10" height="10" fill="#fff"/></svg>${thumbs}` +
+    `<div class="lb" style="left:${cx + 12}px;top:${cy - 30}px">${keys[i]}<sup>${pad(i)}</sup></div><div class="core"></div></div></div>`);
+  // a store photo hovers off the right edge of every slide
+  const n = ((i * 5) % 18) + 1;
+  p.insertAdjacentHTML('beforeend',
+    `<div class="float stand" data-always="1" data-lift="190" data-k=".55"><div class="float-in" style="background-image:url(img/p${pad(n)}.webp);animation-delay:${-i * 1.3}s" data-t="STORE · ${n <= 9 ? '21 OCT' : '29 NOV'} · #${pad(n)}"></div></div>`);
+});
+const stands = panels.map(p => [...p.querySelectorAll('.stand')].map(el => ({ el, lift: +el.dataset.lift || 0, k: +(el.dataset.k || 1), always: !!el.dataset.always })));
+const cores = panels.map((p, i) => i === 0 ? $('#graph') : p.querySelector('.hub .core'));
+const kwEls = panels.map(p => p.querySelector('.kw'));
+
+const ledText = 'READY TO PLAY? · SATISFIED OR SATISFIED · 2-HOUR CLICK & COLLECT · SECOND LIFE · EARN POINTS FOR EVERY MOVE · 6000+ PRODUCTS ON THE APP · ';
+$('#boardL span').textContent = $('#boardR span').textContent = ledText.repeat(6);
+$('#boardL').style.transform = 'translate3d(-1150px,590px,-1500px) rotateY(90deg)';
+$('#boardR').style.transform = 'translate3d(1150px,590px,-1500px) rotateY(-90deg)';
+/* ---------- grid floor, back wall and pulses, drawn on #fx with the same camera as the CSS 3D ----------
+   (a 7000px DOM floor blew the GPU tile budget and blanked slides; the canvas costs almost nothing) */
+function project(x, y, z) {
+  // CSS order: world = scale3d(K) rotateX(rx) rotateY(ry); origin (50%,53%); perspective 1500K from (50%,38%)
+  const ry = (pmx - .5) * 6 * D2R, rx = (pmy - .5) * -4 * D2R;
+  const x1 = x * Math.cos(ry) + z * Math.sin(ry), z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+  const y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+  const P = 1500 * K, Z = z2 * K;
+  if (Z > P - 60) return null;
+  const s = P / (P - Z), d = devicePixelRatio, ox = innerWidth / 2, oy = innerHeight * .38;
+  return [(ox + (innerWidth / 2 + x1 * K - ox) * s) * d, (oy + (innerHeight * .53 + y2 * K - oy) * s) * d];
+}
+function seg(a, b, style, width) {
+  const A = project(...a), B = project(...b);
+  if (!A || !B) return;
+  g.strokeStyle = style; g.lineWidth = width * devicePixelRatio; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke();
+}
+const FY = 640, GS = 400, ZF = -6000, ZN = 1150, XW = 3600;
+const fadeXZ = (x, z) => Math.max(0, 1 - Math.abs(x) / (XW + 200)) * Math.max(0, Math.min(1, (z - ZF) / 2400));
+function drawFloor(t) {
+  const off = ((cur * STEP * .5) % GS + GS) % GS;
+  // back wall
+  for (let x = -4000; x <= 4000; x += 500) seg([x, -3400, ZF], [x, FY, ZF], `rgba(255,255,255,${.05 * (1 - Math.abs(x) / 4400)})`, 1);
+  for (let y = -3400; y <= FY; y += 500) seg([-4000, y, ZF], [4000, y, ZF], 'rgba(255,255,255,.045)', 1);
+  // floor: lines running toward the camera, cut into pieces so they fade with distance
+  for (let x = -XW; x <= XW; x += GS / 2) {
+    const major = x % GS === 0;
+    for (let z = ZF; z < ZN; z += 700) { const a = fadeXZ(x, z + 350) * (major ? .2 : .08); if (a > .005) seg([x, FY, z], [x, FY, Math.min(ZN, z + 700)], `rgba(255,255,255,${a})`, major ? 1.4 : 1); }
+  }
+  // cross lines scroll with the runway
+  for (let z = ZF + off; z < ZN; z += GS / 2) {
+    const major = Math.round((z - off - ZF) / (GS / 2)) % 2 === 0;
+    for (let x = -XW; x < XW; x += 1200) { const a = fadeXZ(x + 600, z) * (major ? .2 : .08); if (a > .005) seg([x, FY, z], [x + 1200, FY, z], `rgba(255,255,255,${a})`, major ? 1.4 : 1); }
+  }
+  // light pulses racing along the grid
+  for (let k = 0; k < 9; k++) {
+    const x = (-4 + ((k * 5) % 9)) * GS, z0 = ZF + ((t * (700 + k * 60) + k * 1300) % (ZN - ZF + 400)) - 400;
+    seg([x, FY, z0], [x, FY, Math.min(ZN, z0 + 380)], `rgba(125,255,178,${.85 * fadeXZ(x, z0)})`, 2.4);
+  }
+  for (let k = 0; k < 4; k++) {
+    const z = ZF + off + (3 + k * 3) * GS, x0 = -XW + ((t * (600 + k * 90) + k * 1700) % (2 * XW + 400)) - 400;
+    seg([x0, FY, z], [Math.min(XW, x0 + 420), FY, z], `rgba(255,255,255,${.7 * fadeXZ(x0, z)})`, 2);
+  }
+}
+
+/* ---------- wires + callouts (drawn over the scene from the projected 3D anchors) ---------- */
+const wc = $('#wires'), w = wc.getContext('2d');
+const sizeWires = () => { wc.width = innerWidth * devicePixelRatio; wc.height = innerHeight * devicePixelRatio; };
+addEventListener('resize', sizeWires); sizeWires();
+const ctr = el => { const r = el.getBoundingClientRect(), d = devicePixelRatio; return [(r.left + r.width / 2) * d, (r.top + r.height / 2) * d]; };
+function wire(a, b, alpha, t, bend = 1, speed = 160) {
+  const d = devicePixelRatio, dx = b[0] - a[0], dy = b[1] - a[1];
+  const c1 = [a[0] + dx * .1 + 90 * d * bend, a[1] + dy * .45], c2 = [b[0] - dx * .1 + 90 * d * bend, b[1] - dy * .45];
+  w.beginPath(); w.moveTo(...a); w.bezierCurveTo(...c1, ...c2, ...b);
+  w.setLineDash([]); w.lineWidth = 1.2 * d; w.strokeStyle = `rgba(255,255,255,${.38 * alpha})`; w.stroke();
+  w.setLineDash([16 * d, 180 * d]); w.lineDashOffset = -t * speed * d; w.lineWidth = 2.4 * d; w.strokeStyle = `rgba(125,255,178,${.95 * alpha})`; w.stroke();
+  w.setLineDash([]);
+}
+function node(p, alpha, r = 4) { const d = devicePixelRatio; w.fillStyle = `rgba(255,255,255,${alpha})`; w.fillRect(p[0] - r * d / 2, p[1] - r * d / 2, r * d, r * d); }
+const callSel = '.card h3, .vs .flag, .score .hd div:nth-child(2) b'; // short titles only, so labels stay in the margins
+function labelOf(el) { const tx = (el.childNodes[0]?.textContent || el.textContent).trim(); return tx.length > 24 ? tx.slice(0, 22) + '…' : tx; }
+function drawWires(t) {
+  const d = devicePixelRatio, W = wc.width, H = wc.height;
+  w.clearRect(0, 0, W, H);
+  const vis = [];
+  panels.forEach((p, i) => { const o = p._fade ?? 1; if (p.style.visibility !== 'hidden' && o > .04 && cores[i]) vis.push({ i, o, c: ctr(cores[i]) }); });
+  // the spine: every slide's hub wired to the next one, pulses running up the runway
+  for (let k = 0; k < vis.length - 1; k++) {
+    const A = vis[k], B = vis[k + 1];
+    if (B.i === A.i + 1) wire(A.c, B.c, Math.min(A.o, B.o), t, A.i % 2 ? -1 : 1);
+  }
+  vis.forEach(v => {
+    node(v.c, v.o * .9, 6);
+    // keyword to its hub
+    if (kwEls[v.i]) { const r = kwEls[v.i].getBoundingClientRect(); wire([(r.right - 10) * d, (r.top + r.height * .55) * d], v.c, v.o * .6, t, .4, 120); }
+  });
+  // the slide in focus: rails from its hub to each card, plus big callouts at the sides
+  const ai = Math.round(cur), focus = ss(1 - Math.abs(ai - cur) / .5);
+  const A = vis.find(v => v.i === ai);
+  if (!A || focus < .02 || ai === 0 || ai === N - 1) return;
+  const P = panels[ai];
+  [...P.querySelectorAll('.body .card, .body .photo, .vs .row, .score')].slice(0, 8).forEach((el, k) => {
+    const r = el.getBoundingClientRect(), pt = [(r.left + 10) * d, (r.top + 10) * d];
+    wire(A.c, pt, focus * .55, t + k * .37, -.5, 110); node(pt, focus * .9, 5);
+  });
+  const cands = [...P.querySelectorAll(callSel)];
+  const picks = cands.length > 1 ? [cands[0], cands[cands.length - 1]] : cands;
+  picks.forEach((el, k) => {
+    const r = el.getBoundingClientRect(), right = k === 1, anchor = [(right ? r.right - 4 : r.left + 4) * d, (r.top + r.height / 2) * d];
+    const txt = labelOf(el); w.font = `600 ${25 * d}px "Inter", sans-serif`;
+    const tw = w.measureText(txt).width, y = Math.max(H * .3, Math.min(H * .7, anchor[1] - 46 * d));
+    const x0 = right ? W - 34 * d - tw : 34 * d, ux = right ? x0 - 18 * d : x0 + tw + 18 * d;
+    w.globalAlpha = focus;
+    w.fillStyle = 'rgba(0,0,10,.55)'; w.fillText(txt, x0 + 2 * d, y + 2 * d);
+    w.fillStyle = '#fff'; w.fillText(txt, x0, y);
+    w.strokeStyle = 'rgba(255,255,255,.85)'; w.lineWidth = 1.5 * d;
+    w.beginPath(); w.moveTo(right ? W - 34 * d : x0, y + 12 * d); w.lineTo(ux, y + 12 * d); w.lineTo(...anchor); w.stroke();
+    w.beginPath(); w.arc(...anchor, 5 * d, 0, Math.PI * 2); w.stroke();
+    w.globalAlpha = 1;
+  });
+  // a pin wired from the slide's hub down to the place in the store it talks about
+  const api = storeOn && storeApi(), spot = api && api.stops[ai] && api.project(...api.stops[ai]);
+  if (spot && storeLabels[ai]) {
+    const pin = [spot[0] * d, spot[1] * d];
+    wire(A.c, pin, focus, t, A.i % 2 ? 1 : -1, 140);
+    const pulse = 1 + .35 * Math.sin(t * 4);
+    w.globalAlpha = focus;
+    w.fillStyle = 'rgba(125,255,178,.25)'; w.beginPath(); w.arc(...pin, 16 * d * pulse, 0, Math.PI * 2); w.fill();
+    w.fillStyle = '#7DFFB2'; w.beginPath(); w.arc(...pin, 6 * d, 0, Math.PI * 2); w.fill();
+    w.strokeStyle = '#fff'; w.lineWidth = 2 * d; w.stroke();
+    w.font = `500 ${13 * d}px "JetBrains Mono", monospace`;
+    const tx = '◉ IN STORE · ' + storeLabels[ai], tw = w.measureText(tx).width, lx = Math.min(W - tw - 20 * d, pin[0] + 22 * d), ly = pin[1] - 18 * d;
+    w.fillStyle = 'rgba(4,6,30,.78)'; w.fillRect(lx - 8 * d, ly - 16 * d, tw + 16 * d, 24 * d);
+    w.fillStyle = '#fff'; w.fillText(tx, lx, ly);
+    w.globalAlpha = 1;
+  }
+}
+const storeLabels = ['', 'De Mall · Veera Desai Road', 'Entrance · ramp and steps', 'The whole store', 'Aisles labelled by sport',
+  'Checkout · Satisfied or Satisfied', 'Door · bikes and 2-hour delivery', 'Two visits · quiet vs busy', 'Upstairs · cricket and carrom',
+  'Footwear walls', 'Fitness floor · Second life sign', ''];
+
+/* ---------- frame loop ---------- */
+const count = $('#count'), runner = $('#runner'), done = $('#done');
+let last = performance.now(), shown = -1;
+function frame(now) {
+  const elapsed = Math.min(.3, (now - last) / 1000); last = now; const t = now / 1000;
+  // critically damped spring toward the target slide; fixed sub-steps keep timing right on slow machines
+  const k = 38, steps = Math.ceil(elapsed / (1 / 120)) || 1, dt = elapsed / steps;
+  for (let s = 0; s < steps; s++) { vel += ((target - cur) * k - vel * 2 * Math.sqrt(k)) * dt; cur += vel * dt; }
+  if (Math.abs(target - cur) < .0005 && Math.abs(vel) < .001) { cur = target; vel = 0; }
+  pmx += (mx - pmx) * .06; pmy += (my - pmy) * .06;
+  window.deckState = { cur, mx: pmx, my: pmy }; // the store under the runway follows this every frame
+  if (!storeOn && storeApi()?.ready) { storeOn = true; document.body.classList.add('store-on'); }
+  const ease2 = 1 - Math.exp(-elapsed * 1.6); // time-based, so the hand-over takes ~2 s at any frame rate
+  ga += ((storeOn ? 1 : 0) - ga) * ease2; dimK = 1 - .45 * ga;
+  floorA += ((storeOn ? 0 : 1) - floorA) * ease2;
+  world.style.transform = `scale3d(${K},${K},${K}) rotateX(${(pmy - .5) * -4}deg) rotateY(${(pmx - .5) * 6}deg)`;
+
+  panels.forEach((p, i) => {
+    const u = (i - cur) * STEP;
+    if (u < -1.8 * STEP || u > 4.2 * STEP) { p.style.visibility = 'hidden'; return; }
+    // lay the panel on the chord between its two edges on the curve, so neighbours join into one strip
+    const A = at(u - PH / 2), B = at(u + PH / 2), a = Math.atan2(-(B.z - A.z), -(B.y - A.y)) / D2R;
+    p.style.visibility = 'visible';
+    p.style.transform = `translate3d(0,${(A.y + B.y) / 2}px,${(A.z + B.z) / 2}px) rotateX(${a}deg)`;
+    // darkness is a smooth function of position on the strip; each panel gets a gradient from its
+    // bottom edge to its top edge, so neighbouring panels match exactly at the seam
+    const d0 = dark(u - PH / 2) * dimK, d1 = dark(u + PH / 2) * dimK, fade = 1 - dark(u);
+    p.style.setProperty('--d0', d0.toFixed(3)); p.style.setProperty('--d1', d1.toFixed(3));
+    p.style.setProperty('--a0', glass(u - PH / 2).toFixed(3)); p.style.setProperty('--a1', glass(u + PH / 2).toFixed(3));
+    p._fade = fade;
+    // keyword stands up off the slanted strip as its slide arrives, its shadow lying flat behind it
+    const kw = kws[i];
+    if (kw) {
+      const r = ss(1 - Math.abs(u) / (.7 * STEP));
+      kw[0].style.transform = `translateZ(${r * 6}px) rotateX(${-a * r}deg)`;
+      kw[0].style.opacity = (.5 + .5 * r) * fade;
+      kw[1].style.opacity = r;
+    }
+    // hubs, floating photos and the phone stand up off the strip the same way
+    const rs = ss(1 - Math.abs(u) / (.7 * STEP));
+    for (const s of stands[i]) { const q = s.always ? 1 : rs; s.el.style.transform = `translateZ(${s.lift * q}px) rotateX(${-a * q * s.k}deg)`; s.el.style.opacity = fade; }
+  });
+  if (!walking) drawWires(t);
+
+  const active = Math.round(cur), near = Math.abs(active - cur) < .35 ? active : -1;
+  if (near !== shown) {
+    shown = near;
+    panels.forEach((p, i) => p.classList.toggle('on', i === near));
+    count.textContent = `${pad(active)} / ${pad(N - 1)}`;
+    if (near >= 0 && location.hash !== '#' + near) history.replaceState(null, '', '#' + near);
+  }
+  const prog = cur / (N - 1) * 100; runner.style.left = prog + '%'; done.style.width = prog + '%';
+  if (!walking) drawFx(t, Math.abs(vel));
+  if (cur < 1.5) drawGraph(t);
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', fit); fit();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
